@@ -1,229 +1,113 @@
 # TicketDesk — Support Ticket System
-**C237 CA2 Project Plan**
 
-**Team Name:** _[fill in]_
-**Members (A–F):** _[fill in]_
-**Deadline:** 24 Jul 2026, 23:59 → SA3.0
+A web application for logging, tracking, and resolving support requests within an organization (e.g. IT helpdesk / internal employee support).
 
----
+## 1. Application Theme
 
-## 1. Overview
+**Domain:** Event/organization support & workflow management (adapted theme: internal support desk).
 
-**Theme:** Internal IT/company helpdesk — employees log support issues; admins track, prioritise, and resolve them.
+**Why this theme:** Every team/org needs a simple way to log issues and track resolution instead of relying on chat/email. TicketDesk replaces that with a structured, role-based system.
 
-**Why this theme**
-- Realistic, easy to justify in the presentation.
-- Naturally needs CRUD, two clear roles, search/filter, and personalisation — maps directly onto every CA2 requirement.
-- Leaves room for substantial, explainable enhancements.
+**Intended users:**
+- **Users** — employees/customers who submit and track their own tickets.
+- **Admins** — staff who view, prioritize, assign, and resolve tickets.
 
-**Intended users**
-- **User (Employee)** — submits and tracks their own tickets.
-- **Admin (Support Staff)** — manages, prioritises, and resolves all tickets.
+**Problem addressed:** Untracked, scattered support requests with no visibility into status or ownership.
 
-**Problem addressed:** replaces scattered emails/chats for reporting issues with one trackable system with clear ownership, status, and history.
+## 2. Team (5 members)
 
----
+| Student | Responsibility | Core Files |
+|---|---|---|
+| A | **Authentication & Access Control** — registration, login/logout, session handling, bcrypt password hashing, role-based route middleware | `authController.js`, `authRoutes.js`, `middleware/auth.js` |
+| B | **Create Ticket** — new ticket form, server-side validation, category/priority selection, insert into DB | `ticketController.js` (create), `views/tickets/new.ejs` |
+| C | **View Tickets** — role-based ticket list (admin sees all, user sees own), ticket detail page, dashboard summary counts | `ticketController.js` (list/detail), `views/tickets/index.ejs`, `views/dashboard.ejs` |
+| D | **Edit & Assign Tickets** — update ticket details/status, assign ticket to an agent, permission checks (owner vs admin) | `ticketController.js` (update/assign), `views/tickets/edit.ejs` |
+| E | **Delete, Search, Filter & Sort** — delete with confirmation, keyword search, filter by status/priority/category, sort by date/priority | `ticketController.js` (delete/search), `views/tickets/index.ejs` (search bar) |
 
-## 2. Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Server | Node.js + Express.js |
-| Views | EJS |
-| Database | MySQL |
-| Logic | Server-side JavaScript |
-
-**Supporting packages** (standard companions to the stack above — no other frameworks/DBs): `express-session`, `bcrypt`, `mysql2`, `method-override`, `connect-flash`, `dotenv`
-
----
+`app.js` is built collaboratively by all 5 (each member's routes get mounted into it). `db.js` (DB connection pool) is set up once, early, by whichever member starts the project skeleton — everyone else just imports it. Layout/nav partials and shared CSS can be split or done by whoever starts the views folder.
 
 ## 3. User Roles & Permissions
 
-| Action | User | Admin |
-|---|:---:|:---:|
-| Register / Login / Logout | ✅ | ✅ |
-| Create ticket | ✅ | ❌ |
-| View own tickets | ✅ | — |
-| View all tickets | ❌ | ✅ |
-| Edit own ticket (while Open) | ✅ | — |
-| Update status / priority / assignee | ❌ | ✅ |
-| Delete own ticket (while Open) | ✅ | — |
-| Delete any ticket | ❌ | ✅ |
-| Manage categories | ❌ | ✅ |
-| Search / filter / sort | own tickets | all tickets |
-| Edit own profile | ✅ | ✅ |
-
----
-
-## 4. Database Schema
-
-**users**
-| Field | Type | Notes |
+| Feature | User | Admin |
 |---|---|---|
-| user_id | INT, PK, auto-inc | |
-| name | VARCHAR(100) | |
-| email | VARCHAR(100) | UNIQUE |
-| password | VARCHAR(255) | bcrypt hash |
-| role | ENUM('user','admin') | default `user` |
-| department | VARCHAR(100) | personalisation field |
-| created_at | DATETIME | |
+| Register/Login | ✅ | ✅ |
+| Create ticket | ✅ (own) | ✅ |
+| View tickets | Own only | All |
+| Edit ticket | Own, if status = Open | Any (incl. status/assignment) |
+| Delete ticket | Own, if status = Open | Any |
+| Assign ticket to admin | ❌ | ✅ |
+| Search/filter/sort | Own tickets | All tickets |
 
-**categories**
-| Field | Type |
-|---|---|
-| category_id | INT, PK, auto-inc |
-| category_name | VARCHAR(50) |
+## 4. Database Schema (MySQL)
 
-**tickets**
-| Field | Type | Notes |
-|---|---|---|
-| ticket_id | INT, PK, auto-inc | |
-| user_id | INT, FK → users | submitter |
-| category_id | INT, FK → categories | |
-| assigned_to | INT, FK → users, nullable | admin handling it |
-| subject | VARCHAR(150) | |
-| description | TEXT | |
-| priority | ENUM('low','medium','high','urgent') | |
-| status | ENUM('open','in_progress','resolved','closed') | default `open` |
-| created_at | DATETIME | |
-| updated_at | DATETIME | on update |
+**users**: `id`, `name`, `email`, `password` (hashed), `role` (`user`/`admin`), `created_at`
 
-**ticket_comments** (supports Enhancement 1)
-| Field | Type | Notes |
-|---|---|---|
-| comment_id | INT, PK, auto-inc | |
-| ticket_id | INT, FK → tickets | |
-| user_id | INT, FK → users | author |
-| message | TEXT | |
-| created_at | DATETIME | |
+**tickets**: `id`, `title`, `description`, `category`, `priority` (`low`/`medium`/`high`), `status` (`open`/`in_progress`/`resolved`/`closed`), `created_by` (FK → users.id, the user who raised it), `assigned_to` (FK → users.id, the admin handling it, nullable), `created_at`, `updated_at`
 
-**Relationships:** users 1—M tickets (submitter) · users 1—M tickets (assignee) · categories 1—M tickets · tickets 1—M ticket_comments
+**(Enhancement) ticket_comments**: `id`, `ticket_id` (FK), `user_id` (FK), `comment`, `created_at`
 
----
+## 5. Functional Requirements Mapping
 
-## 5. Requirement → Feature Mapping
+1. **User Access & Identity** → login/register, session-based auth, protected routes
+2. **User Roles** → `user` and `admin`, enforced via middleware
+3. **Resource Management** → full CRUD on tickets
+4. **Finding Information** → search by keyword, filter by status/priority/category, sort by date
+5. **UI/UX** → EJS layout with navbar, dashboard, color-coded status/priority badges
+6. **Personalisation** → each user manages only their own tickets/profile info
 
-| Spec Requirement | How it's met |
-|---|---|
-| 1. User Access & Identity | Session-based login/logout; `isAuthenticated` middleware on protected routes |
-| 2. User Roles | `role` column + `isAdmin` middleware; role-specific views/nav |
-| 3. Resource Management | Full CRUD on **tickets**; CRUD on **categories** (admin) |
-| 4. Finding Information | Search by keyword, filter by status/category/priority, sort by date/priority |
-| 5. UI/UX | Role-based dashboard, consistent nav, tables + forms, flash messages |
-| Personalisation | Users manage their own profile and their own tickets |
+## 6. Suggested Enhancements (pick 1–2, substantial)
 
----
+- **Ticket comment thread** — admins/users exchange replies on a ticket (new table, JS-driven)
+- **Dashboard analytics** — ticket counts by status/priority using aggregate SQL queries + chart rendering
+- **Overdue ticket flag** — auto-mark a ticket "overdue" if it's been open too long (time limit depends on priority — high priority gets flagged sooner than low priority)
+- **Email-style in-app notifications** — notify the user when their ticket's status/assignment changes
 
-## 6. Pages & Routes
+*(Avoid: extra unused DB fields, hardcoded data, cosmetic-only changes.)*
 
-| Feature | Route | Method |
-|---|---|---|
-| Register | `/register` | GET, POST |
-| Login | `/login` | GET, POST |
-| Logout | `/logout` | GET |
-| Dashboard | `/dashboard` | GET |
-| List tickets | `/tickets` | GET |
-| Search/filter | `/tickets?search=&status=&category=&priority=` | GET |
-| New ticket form | `/tickets/new` | GET |
-| Create ticket | `/tickets` | POST |
-| View ticket + comments | `/tickets/:id` | GET |
-| Edit ticket form | `/tickets/:id/edit` | GET |
-| Update ticket | `/tickets/:id?_method=PUT` | PUT |
-| Delete ticket | `/tickets/:id?_method=DELETE` | DELETE |
-| Add comment | `/tickets/:id/comments` | POST |
-| Categories (admin) | `/categories` | GET, POST, PUT, DELETE |
-| Profile | `/profile` | GET, POST |
+## 7. Tech Stack
 
----
+- Node.js + Express
+- EJS (views)
+- MySQL (mysql2)
+- express-session, bcrypt, dotenv 
+- Deployed on Render; DB hosted on filess.io/Azure
 
-## 7. Suggested Team Distribution
+> [!NOTE]
+>dotenv is being used to avoid HARDCODING pass and session secret in db.js
+>It works via dotenv loading variables from .env -> process.env so our code can read via process.env.DB_PASSSWORD, process.env.SESSION_SECRET, etc.
+>When we use Render (no .env), paste same variable names into Render's dashboard as env variables
 
-*(6 members — if only 5, merge Search into View or Delete)*
-
-| Student | Owns | Core Work |
-|---|---|---|
-| A | Auth & Access Control | Register, login/logout, sessions, `isAuthenticated`/`isAdmin` middleware, profile edit |
-| B | Create | New ticket form + validation, insert query, category dropdown |
-| C | View | Ticket list (role-based), ticket detail + comments, dashboard |
-| D | Edit | Edit form, update query, status/priority/assignee changes |
-| E | Delete | Delete + confirmation, cascading comment delete, permission checks |
-| F | Search/Filter/Sort | Search bar, filter dropdowns, dynamic `WHERE`/`ORDER BY` |
-
-`app.js` and `db.js` should be built together, not by one person.
-
----
-
-## 8. Suggested Enhancements (pick 1–2, must be explainable)
-
-1. **Ticket comment thread** — user ↔ admin replies on a ticket (new table, extra CRUD, clear DB relations).
-2. **SLA countdown** — server computes time-to-breach from `created_at` + priority; colour-codes green/amber/red.
-3. **Admin analytics** — `COUNT`/`GROUP BY` queries powering stat cards (tickets by status/category), no external chart library needed.
-
----
-
-## 9. Constraints (from spec — avoid losing marks)
-
-- Every member writes real JS — no one does only styling/docs.
-- No full internet templates.
-- No hardcoded data — everything comes from MySQL.
-- `app.js` is shared, not one person's file.
-- Be ready to explain *your* code, even AI-assisted parts, in the presentation.
-
----
-
-## 10. Folder Structure
-
+## 8. Setup Instructions
 ```
-ticketdesk/
-├── app.js
-├── package.json
-├── .env
-├── config/
-│   └── db.js
-├── middleware/
-│   └── auth.js
-├── routes/
-│   ├── auth.js
-│   ├── tickets.js
-│   ├── categories.js
-│   └── users.js
-├── views/
-│   ├── partials/
-│   ├── auth/
-│   ├── tickets/
-│   ├── dashboard.ejs
-│   └── profile.ejs
-├── public/
-│   ├── css/
-│   └── js/
-└── database/
-    └── ticketdesk.sql
+git clone https://github.com/NotJiXun/c237-ca2.git
+cd <area where cloned>
+npm install
+# uses dotenv to load config — create a .env file in the project root:
+#   DB_HOST=localhost
+#   DB_USER=root
+#   DB_PASSWORD=<your MySQL password>
+#   DB_NAME=ticketdesk
+#   DB_PORT=3306
+#   SESSION_SECRET=<any random long string>
+#  run ticketdesk.sql in MySQL Workbench
+npm start
 ```
 
+## 9. Folder Structure
+```
+/config       - db connection
+/controllers  - route logic per feature
+/middleware   - auth & role checks
+/routes       - express routers
+/views        - EJS templates + partials
+/public       - CSS/JS/images
+/database     - ticketdesk.sql
+app.js
+```
+
+## 10. Team Reflection (fill in before submission)
+- What we learned:
+- Challenges faced & how resolved:
+
 ---
-
-## 11. Suggested Timeline
-
-| Date | Focus |
-|---|---|
-| Jul 15 | Schema finalised, repo + boilerplate, DB connection |
-| Jul 16–17 | Auth (A) + shared layout/navbar |
-| Jul 18 | Create (B) + View (C) |
-| Jul 19 | Edit (D) + Delete (E) |
-| Jul 20 | Search/Filter (F) |
-| Jul 21 | Enhancement(s) + permission polish |
-| Jul 22 | Deploy (Render + online MySQL), test |
-| Jul 23 | Buffer, bug fixes, journal draft |
-| Jul 24 | Finalise journal, zip, submit well before 23:59 |
-
----
-
-## 12. Deliverables Checklist
-
-- [ ] Zipped project — `TeamName_C237_ClassCode_CA2Submission.zip` (no `node_modules`)
-- [ ] `.sql` database export
-- [ ] CA2 Team Development Journal (`C237_CA2_Development_Journal.docx`)
-- [ ] Deployed app (Render or similar)
-- [ ] Online MySQL DB (filess.io / Azure)
-- [ ] GitHub repo, latest commits pushed
-- [ ] Each member ready to explain: purpose → route → SQL → DB → response
+*Pair with `C237_CA2_Development_Journal.docx` for the Team Contribution Record.*
