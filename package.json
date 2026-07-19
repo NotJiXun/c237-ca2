@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/NotJiXun/c237-ca2#readme",
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "connect-flash": "^0.1.1",
     "dotenv": "^17.4.2",
     "ejs": "^6.0.1",
