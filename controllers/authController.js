@@ -12,9 +12,12 @@ const showRegister = (req, res) => {
 
 // Register a new user
 const register = async (req, res) => {
-    const { name, email, password } = req.body;
+    const name = req.body.name.trim();
+    const email = req.body.email.trim().toLowerCase();
+    const password = req.body.password;
 
     try {
+        // Check whether the email already exists.
         const [existingUsers] = await db.query(
             "SELECT id FROM users WHERE email = ?",
             [email],
@@ -41,14 +44,22 @@ const register = async (req, res) => {
     } catch (err) {
         console.error("Registration error:", err);
 
-        // The database UNIQUE constraint also protects against duplicate emails.
+        // The UNIQUE database constraint is a second duplicate-email check.
         if (err.code === "ER_DUP_ENTRY") {
             req.flash("error", "This email is already registered.");
-            req.flash("formData", { name, email });
-            return res.redirect("/register");
+        } else if (
+            err.code === "ER_ACCESS_DENIED_ERROR" ||
+            err.code === "ECONNREFUSED"
+        ) {
+            req.flash(
+                "error",
+                "The database is currently unavailable. Please try again later.",
+            );
+        } else {
+            req.flash("error", "Unable to register. Please try again.");
         }
 
-        req.flash("error", "Unable to register. Please try again.");
+        req.flash("formData", { name, email });
         return res.redirect("/register");
     }
 };
@@ -64,7 +75,8 @@ const showLogin = (req, res) => {
 
 // Log a user in
 const login = async (req, res) => {
-    const { email, password } = req.body;
+    const email = (req.body.email || "").trim().toLowerCase();
+    const password = req.body.password;
 
     if (!email || !password) {
         req.flash("error", "Email and password are required.");
@@ -73,8 +85,9 @@ const login = async (req, res) => {
     }
 
     try {
+        // bcrypt passwords cannot be compared directly in SQL
         const [users] = await db.query(
-            "SELECT id, name, email, password, role FROM users WHERE email = ?",
+            `SELECT id, name, email, password, role FROM users WHERE email = ?`,
             [email],
         );
 
@@ -85,9 +98,9 @@ const login = async (req, res) => {
         }
 
         const user = users[0];
-        const isMatch = await bcrypt.compare(password, user.password);
+        const passwordMatches = await bcrypt.compare(password, user.password);
 
-        if (!isMatch) {
+        if (!passwordMatches) {
             req.flash("error", "Invalid email or password.");
             req.flash("formData", { email });
             return res.redirect("/login");
@@ -118,6 +131,7 @@ const logout = (req, res) => {
             return res.redirect("/dashboard");
         }
 
+        res.clearCookie("connect.sid");
         res.redirect("/login");
     });
 };
@@ -153,14 +167,22 @@ const showProfile = async (req, res) => {
 // Enhancement (update the current user's name and email)
 const updateProfile = async (req, res) => {
     const userId = req.session.user.id;
-    const { name, email } = req.body;
-
+    const name = (req.body.name || "").trim();
+    const email = (req.body.email || "").trim().toLowerCase();
+    
     if (!name || !email) {
         req.flash("error", "Name and email are required.");
         return res.redirect("/profile");
     }
 
+    if (name.length > 100 || email.length > 150) {
+        req.flash("error", "Name or email is too long.");
+        return res.redirect("/profile");
+    }
+
+
     try {
+         // The user may keep their own email, but cannot use another user's email.
         const [emailUsers] = await db.query(
             `SELECT id
              FROM users
@@ -191,10 +213,9 @@ const updateProfile = async (req, res) => {
 
         if (err.code === "ER_DUP_ENTRY") {
             req.flash("error", "This email is already used by another account.");
-            return res.redirect("/profile");
+        } else {
+            req.flash("error", "Unable to update your profile.");
         }
-
-        req.flash("error", "Unable to update your profile.");
         return res.redirect("/profile");
     }
 };
@@ -203,6 +224,7 @@ const updateProfile = async (req, res) => {
 const changePassword = async (req, res) => {
     const userId = req.session.user.id;
     const { currentPassword, newPassword, confirmNewPassword } = req.body;
+
 
     if (!currentPassword || !newPassword || !confirmNewPassword) {
         req.flash("error", "All password fields are required.");
