@@ -1,0 +1,45 @@
+<%
+  /* Optional: controllers can pass `currentPath` (e.g. req.path) so the
+     matching nav link gets the .active state. Falls back gracefully if not set. */
+  var activePath = typeof currentPath !== "undefined" ? currentPath : "";
+  var user = typeof currentUser !== "undefined" ? currentUser : null;
+  var isAdmin = user && user.role === "admin";
+%>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">TD</div>
+    <div class="brand-text">
+      <h1>TicketDesk</h1>
+      <span>Internal Support Desk</span>
+    </div>
+  </div>
+
+  <nav class="nav-group">
+    <div class="nav-label">Overview</div>
+    <a class="nav-link <%= activePath === '/dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
+
+    <div class="nav-label">Tickets</div>
+    <a class="nav-link <%= activePath === '/tickets' ? 'active' : '' %>" href="/tickets">
+      <%= isAdmin ? "All tickets" : "My tickets" %>
+    </a>
+    <a class="nav-link <%= activePath === '/tickets/new' ? 'active' : '' %>" href="/tickets/new">Log a new ticket</a>
+
+    <div class="nav-label">Account</div>
+    <a class="nav-link <%= activePath === '/profile' ? 'active' : '' %>" href="/profile">Profile</a>
+  </nav>
+
+  <% if (user) { %>
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+        <div class="user-meta">
+          <strong><%= user.name %></strong>
+          <span class="role-pill"><%= user.role %></span>
+        </div>
+      </div>
+      <a class="btn btn-ghost" style="display:block; text-align:center;" href="/logout">Log out</a>
+    </div>
+  <% } %>
+</aside>
+
+<main class="main-content">

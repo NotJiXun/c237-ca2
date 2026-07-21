@@ -1,0 +1,15 @@
+<% if (typeof errors !== "undefined" && errors.length) { %>
+  <div class="flash">
+    <% errors.forEach(function(msg) { %>
+      <div class="flash-msg flash-error"><%= msg %></div>
+    <% }) %>
+  </div>
+<% } %>
+
+<% if (typeof messages !== "undefined" && messages.length) { %>
+  <div class="flash">
+    <% messages.forEach(function(msg) { %>
+      <div class="flash-msg flash-success"><%= msg %></div>
+    <% }) %>
+  </div>
+<% } %>
