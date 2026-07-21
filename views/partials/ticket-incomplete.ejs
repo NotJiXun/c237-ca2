@@ -1,0 +1,36 @@
+<%
+  /* Expects a local `ticket` with: id, title, description, category,
+     priority, status, created_at, and optionally assignee_name. */
+  var priorityClass = "priority-" + ticket.priority;
+  var stampClass = "stamp-" + ticket.status;
+  var statusLabel = ticket.status.replace("_", " ");
+%>
+<div class="ticket-stub">
+  <div class="ticket-tab">
+    <span class="priority-dot <%= priorityClass %>" title="<%= ticket.priority %> priority"></span>
+    <span class="ticket-number">#T-<%= String(ticket.id).padStart(4, "0") %></span>
+  </div>
+
+  <div class="ticket-body">
+    <div class="ticket-top-row">
+      <div>
+        <p class="ticket-title"><a href="/tickets/<%= ticket.id %>"><%= ticket.title %></a></p>
+        <p class="ticket-desc"><%= ticket.description %></p>
+      </div>
+      <span class="stamp <%= stampClass %>"><%= statusLabel %></span>
+    </div>
+
+    <div class="ticket-meta">
+      <% if (ticket.category) { %><span><%= ticket.category %></span><% } %>
+      <span>opened <%= new Date(ticket.created_at).toLocaleDateString() %></span>
+      <span><%= ticket.assignee_name ? "assigned to " + ticket.assignee_name : "unassigned" %></span>
+    </div>
+
+    <div class="ticket-actions">
+      <a class="btn btn-ghost" href="/tickets/<%= ticket.id %>/edit">Edit</a>
+      <form method="POST" action="/tickets/<%= ticket.id %>/delete" onsubmit="return confirm('Delete ticket #T-<%= String(ticket.id).padStart(4, '0') %>? This cannot be undone.');" style="display:inline;">
+        <button type="submit" class="btn-danger">Delete</button>
+      </form>
+    </div>
+  </div>
+</div>
