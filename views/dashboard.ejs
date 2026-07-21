@@ -1,0 +1,58 @@
+<%- include('partials/head', { title: 'Dashboard' }) %>
+<%- include('partials/navbar', { currentPath: '/dashboard' }) %>
+
+<%
+  /* Controller should pass `stats` = { open, in_progress, resolved, closed }
+     and optionally `recentTickets` = array of up to ~5 ticket rows.
+     Sensible fallbacks below so this page still renders during UI dev. */
+  var s = typeof stats !== "undefined" ? stats : { open: 0, in_progress: 0, resolved: 0, closed: 0 };
+  var recent = typeof recentTickets !== "undefined" ? recentTickets : [];
+  var isAdmin = typeof currentUser !== "undefined" && currentUser && currentUser.role === "admin";
+%>
+
+<%- include('partials/flash') %>
+
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p><%= isAdmin ? "Everything the desk is tracking right now." : "A quick look at your open requests." %></p>
+  </div>
+  <a href="/tickets/new" class="btn btn-primary">+ Log a new ticket</a>
+</div>
+
+<div class="stat-row">
+  <div class="stat-card accent-open">
+    <div class="stat-number"><%= s.open %></div>
+    <div class="stat-label">Open</div>
+  </div>
+  <div class="stat-card accent-progress">
+    <div class="stat-number"><%= s.in_progress %></div>
+    <div class="stat-label">In Progress</div>
+  </div>
+  <div class="stat-card accent-resolved">
+    <div class="stat-number"><%= s.resolved %></div>
+    <div class="stat-label">Resolved</div>
+  </div>
+  <div class="stat-card accent-closed">
+    <div class="stat-number"><%= s.closed %></div>
+    <div class="stat-label">Closed</div>
+  </div>
+</div>
+
+<h2><%= isAdmin ? "Recent activity" : "Your recent tickets" %></h2>
+
+<% if (recent.length) { %>
+  <div class="ticket-list">
+    <% recent.forEach(function(ticket) { %>
+      <%- include('partials/ticket-stub', { ticket: ticket }) %>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div class="empty-state">
+    <h3>Nothing here yet</h3>
+    <p>No tickets to show. Once requests come in, they'll show up here first.</p>
+    <a href="/tickets/new" class="btn btn-primary">Log the first ticket</a>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>
