@@ -9,6 +9,9 @@ const pool = mysql
 		password: process.env.DB_PASSWORD,
 		database: process.env.DB_NAME,
 		port: process.env.DB_PORT,
+		ssl: {
+			rejectUnauthorized: false,
+		},
 		waitForConnections: true, // if busy, wait instead of err
 		connectionLimit: 10,
 	})
