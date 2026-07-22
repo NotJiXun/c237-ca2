@@ -76,38 +76,120 @@ const showLogin = (req, res) => {
 
 // Log a user in
 const login = async (req, res) => {
-    const email = (req.body.email || "").trim().toLowerCase();
-    const password = req.body.password;
+    const {
+        email = "",
+        password = "",
+    } = req.body || {};
 
-    if (!email || !password) {
-        req.flash("error", "Email and password are required.");
-        req.flash("formData", { email });
-        return res.redirect("/login");
-    }
+    const cleanEmail = email.trim().toLowerCase();
 
     try {
-        // bcrypt passwords cannot be compared directly in SQL
+        // Find the user and check whether the account is currently locked.
         const [users] = await db.query(
-            `SELECT id, name, email, password, role FROM users WHERE email = ?`,
-            [email],
+            `SELECT id, name, email, password, role, failed_login_attempts, locked_until,
+                CASE
+                    WHEN locked_until IS NOT NULL
+                         AND locked_until > NOW()
+                    THEN 1
+                    ELSE 0
+                END AS is_locked
+             FROM users
+             WHERE email = ?`,
+            [cleanEmail],
         );
 
+        // Do not reveal whether the email or password was incorrect.
         if (users.length === 0) {
             req.flash("error", "Invalid email or password.");
-            req.flash("formData", { email });
+            req.flash("formData", { email: cleanEmail });
+
             return res.redirect("/login");
         }
 
         const user = users[0];
-        const passwordMatches = await bcrypt.compare(password, user.password);
 
-        if (!passwordMatches) {
-            req.flash("error", "Invalid email or password.");
-            req.flash("formData", { email });
+        // Block login while the account is locked.
+        if (user.is_locked === 1) {
+            req.flash("error", "Too many failed login attempts. Please try again after 15 minutes.",
+            );
+            req.flash("formData", { email: cleanEmail });
+
             return res.redirect("/login");
         }
 
-        // Never store the password hash in the session.
+        //If locked_until has already expired, clear the old lock before checking the password again.
+        
+        if (user.locked_until) {
+            await db.query(
+                `UPDATE users
+                 SET failed_login_attempts = 0,
+                     locked_until = NULL
+                 WHERE id = ?`,
+                [user.id],
+            );
+
+            user.failed_login_attempts = 0;
+        }
+
+        // Compare the submitted password with the bcrypt hash.
+        const passwordMatches = await bcrypt.compare(
+            password,
+            user.password,
+        );
+
+        // Wrong password
+        if (!passwordMatches) {
+            const newAttempts =
+                Number(user.failed_login_attempts || 0) + 1;
+
+            // Lock the account after 5 failed attempts.
+            if (newAttempts >= 5) {
+                await db.query(
+                    `UPDATE users
+                     SET failed_login_attempts = 5,
+                         locked_until = DATE_ADD(
+                             NOW(),
+                             INTERVAL 15 MINUTE
+                         )
+                     WHERE id = ?`,
+                    [user.id],
+                );
+
+                req.flash(
+                    "error",
+                    "Too many failed login attempts. Your account has been locked for 15 minutes.",
+                );
+            } else {
+                await db.query(
+                    `UPDATE users
+                     SET failed_login_attempts = ?
+                     WHERE id = ?`,
+                    [newAttempts, user.id],
+                );
+
+                const remainingAttempts = 5 - newAttempts;
+
+                req.flash(
+                    "error",
+                    `Invalid email or password. ${remainingAttempts} attempt(s) remaining.`,
+                );
+            }
+
+            req.flash("formData", { email: cleanEmail });
+
+            return res.redirect("/login");
+        }
+
+        // Correct password: reset failed attempts and remove the lock.
+        await db.query(
+            `UPDATE users
+             SET failed_login_attempts = 0,
+                 locked_until = NULL
+             WHERE id = ?`,
+            [user.id],
+        );
+
+        // Store only necessary information in the session.
         req.session.user = {
             id: user.id,
             name: user.name,
@@ -115,16 +197,26 @@ const login = async (req, res) => {
             role: user.role,
         };
 
-        req.flash("success", `Welcome back, ${user.name}!`);
+        req.flash("success", "Login successful.");
 
+        // Role-based redirect.
         if (user.role === "admin") {
             return res.redirect("/dashboard");
         }
 
         return res.redirect("/tickets");
     } catch (err) {
-        console.error("Login error:", err);
-        req.flash("error", "Unable to log in. Please try again.");
+        console.error("Login error code:", err.code);
+        console.error("Login error message:", err.message);
+        console.error("Full login error:", err);
+
+        req.flash(
+            "error",
+            "Unable to log in. Please try again.",
+        );
+
+        req.flash("formData", { email: cleanEmail });
+
         return res.redirect("/login");
     }
 };
