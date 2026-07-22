@@ -12,48 +12,48 @@
 
 <div class="page-header">
   <div>
-    <h1><i class="bi bi-ticket-detailed"></i> Ticket #<%= ticket.id %></h1>
+    <h1><i class="bi bi-ticket-detailed-fill"></i> Ticket #<%= ticket.id %></h1>
     <p><%= ticket.title %></p>
   </div>
   <div style="display:flex;gap:0.5rem;">
     <a href="/tickets" class="btn btn-ghost"><i class="bi bi-arrow-left"></i> Back</a>
-    <a href="/tickets/<%= ticket.id %>/edit" class="btn btn-primary"><i class="bi bi-pencil"></i> Edit</a>
+    <a href="/tickets/<%= ticket.id %>/edit" class="btn btn-primary"><i class="bi bi-pencil-fill"></i> Edit</a>
   </div>
 </div>
 
-<div class="form-card" style="max-width:100%;">
+<div class="form-card w-100">
   <div class="ticket-id-flag">#T-<%= String(ticket.id).padStart(4, "0") %></div>
 
-  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+  <div class="d-flex gap-3 flex-wrap mb-4">
     <span class="stamp <%= stampClass %>"><%= statusLabel %></span>
-    <span class="stamp" style="background:#fffbeb;color:#92400e;border-color:#f59e0b;">
+    <span class="stamp" style="background:#fffbeb;color:#92400e;">
       <span class="priority-dot <%= priorityDotClass %>" style="display:inline-block;vertical-align:middle;margin-right:4px;"></span>
       <%= priorityLabel %>
     </span>
     <span class="stamp" style="background:#f0f9ff;color:#0369a1;">
-      <i class="bi bi-tag"></i> <%= ticket.category %>
+      <i class="bi bi-tag-fill"></i> <%= ticket.category %>
     </span>
   </div>
 
-  <div class="form-group">
-    <label>Description</label>
-    <div style="background:var(--slate-50);padding:1rem;border-radius:var(--radius-sm);border:1px solid var(--slate-200);line-height:1.6;color:var(--slate-700);">
+  <div class="mb-3">
+    <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Description</label>
+    <div class="description-box">
       <%= ticket.description %>
     </div>
   </div>
 
-  <div class="form-row">
-    <div class="form-group">
-      <label>Created by</label>
-      <div class="read-only-field"><i class="bi bi-person"></i> <%= ticket.creator_username %></div>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Created by</label>
+      <div class="text-secondary pt-1"><i class="bi bi-person-fill"></i> <%= ticket.creator_username %></div>
     </div>
-    <div class="form-group">
-      <label>Created at</label>
-      <div class="read-only-field"><i class="bi bi-calendar"></i> <%= new Date(ticket.created_at).toLocaleString() %></div>
+    <div class="col-md-4">
+      <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Created at</label>
+      <div class="text-secondary pt-1"><i class="bi bi-calendar-fill"></i> <%= new Date(ticket.created_at).toLocaleString() %></div>
     </div>
-    <div class="form-group">
-      <label>Last updated</label>
-      <div class="read-only-field"><i class="bi bi-clock"></i> <%= new Date(ticket.updated_at).toLocaleString() %></div>
+    <div class="col-md-4">
+      <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Last updated</label>
+      <div class="text-secondary pt-1"><i class="bi bi-clock-fill"></i> <%= new Date(ticket.updated_at).toLocaleString() %></div>
     </div>
   </div>
 </div>

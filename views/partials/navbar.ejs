@@ -6,9 +6,9 @@
 %>
 <nav class="topbar">
   <div class="topbar-inner">
-    <div class="topbar-left">
+    <div class="d-flex align-items-center">
       <a href="/dashboard" class="brand-link">
-        <span class="brand-icon"><i class="bi bi-ticket-detailed"></i></span>
+        <span class="brand-icon"><i class="bi bi-ticket-detailed-fill"></i></span>
         <span class="brand-name">TicketDesk</span>
       </a>
     </div>
@@ -18,43 +18,49 @@
         <i class="bi bi-speedometer2"></i> Dashboard
       </a>
       <a class="nav-item <%= activePath === '/tickets' ? 'active' : '' %>" href="/tickets">
-        <i class="bi bi-list-task"></i> <%= isAdmin ? "All tickets" : "My tickets" %>
+        <i class="bi bi-list-task"></i> <%= isAdmin ? "All Tickets" : "My tickets" %>
       </a>
       <a class="nav-item <%= activePath === '/tickets/new' ? 'active' : '' %>" href="/tickets/new">
-        <i class="bi bi-plus-circle"></i> New ticket
+        <i class="bi bi-plus-circle-fill"></i> New Ticket
       </a>
     </div>
 
     <div class="topbar-right">
       <% if (user) { %>
-        <a class="nav-item <%= activePath === '/profile' ? 'active' : '' %>" href="/profile">
-          <i class="bi bi-person-circle"></i> <%= user.name %>
-        </a>
-        <a class="nav-item" href="/logout"><i class="bi bi-box-arrow-right"></i></a>
+        <div class="dropdown">
+          <a class="nav-item dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle"></i> <%= user.name %>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/profile"><i class="bi bi-gear-fill"></i> Account Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/logout"><i class="bi bi-box-arrow-right"></i> Log Out</a></li>
+          </ul>
+        </div>
       <% } %>
     </div>
   </div>
 
   <div class="stat-bar">
     <div class="stat-item stat-open">
-      <i class="bi bi-envelope-open"></i>
-      <span class="stat-num"><%= s.open %></span>
-      <span class="stat-lbl">Open</span>
+      <i class="bi bi-envelope-open-fill"></i>
+      <span class="fw-bold fs-6 lh-1"><%= s.open %></span>
+      <span class="small text-secondary d-none d-md-inline">Open</span>
     </div>
     <div class="stat-item stat-progress">
       <i class="bi bi-arrow-repeat"></i>
-      <span class="stat-num"><%= s.in_progress %></span>
-      <span class="stat-lbl">In Progress</span>
+      <span class="fw-bold fs-6 lh-1"><%= s.in_progress %></span>
+      <span class="small text-secondary d-none d-md-inline">In Progress</span>
     </div>
     <div class="stat-item stat-resolved">
-      <i class="bi bi-check-circle"></i>
-      <span class="stat-num"><%= s.resolved %></span>
-      <span class="stat-lbl">Resolved</span>
+      <i class="bi bi-check-circle-fill"></i>
+      <span class="fw-bold fs-6 lh-1"><%= s.resolved %></span>
+      <span class="small text-secondary d-none d-md-inline">Resolved</span>
     </div>
     <div class="stat-item stat-closed">
-      <i class="bi bi-archive"></i>
-      <span class="stat-num"><%= s.closed %></span>
-      <span class="stat-lbl">Closed</span>
+      <i class="bi bi-archive-fill"></i>
+      <span class="fw-bold fs-6 lh-1"><%= s.closed %></span>
+      <span class="small text-secondary d-none d-md-inline">Closed</span>
     </div>
   </div>
 </nav>

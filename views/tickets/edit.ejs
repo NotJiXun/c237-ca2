@@ -24,27 +24,28 @@
   <div class="ticket-id-flag">#T-<%= String(ticket.id).padStart(4, "0") %></div>
 
   <% if (locked) { %>
-    <div class="locked-note">
-      This ticket is <%= ticket.status.replace("_", " ") %>, so only the desk can make further changes.
+    <div class="locked-note d-flex align-items-center gap-2">
+      <i class="bi bi-lock-fill"></i>
+      <span>This ticket is <%= ticket.status.replace("_", " ") %>, so only the desk can make further changes.</span>
     </div>
   <% } %>
 
   <form method="POST" action="/tickets/<%= ticket.id %>/edit">
 
-    <div class="form-group">
-      <label for="title">Title</label>
-      <input type="text" id="title" name="title" value="<%= ticket.title %>" <%= locked ? 'disabled' : '' %> required>
+    <div class="mb-3">
+      <label for="title" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Title</label>
+      <input type="text" class="form-control" id="title" name="title" value="<%= ticket.title %>" <%= locked ? 'disabled' : '' %> required>
     </div>
 
-    <div class="form-group">
-      <label for="description">Description</label>
-      <textarea id="description" name="description" rows="5" <%= locked ? 'disabled' : '' %> required><%= ticket.description %></textarea>
+    <div class="mb-3">
+      <label for="description" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Description</label>
+      <textarea class="form-control" id="description" name="description" rows="5" <%= locked ? 'disabled' : '' %> required><%= ticket.description %></textarea>
     </div>
 
-    <div class="form-row">
-      <div class="form-group">
-        <label for="category">Category</label>
-        <select id="category" name="category" <%= locked ? 'disabled' : '' %>>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="category" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Category</label>
+        <select class="form-select" id="category" name="category" <%= locked ? 'disabled' : '' %>>
           <option value="hardware" <%= ticket.category === 'hardware' ? 'selected' : '' %>>Hardware</option>
           <option value="software" <%= ticket.category === 'software' ? 'selected' : '' %>>Software</option>
           <option value="network" <%= ticket.category === 'network' ? 'selected' : '' %>>Network</option>
@@ -53,9 +54,9 @@
         </select>
       </div>
 
-      <div class="form-group">
-        <label for="priority">Priority</label>
-        <select id="priority" name="priority" <%= locked ? 'disabled' : '' %>>
+      <div class="col-md-6">
+        <label for="priority" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Priority</label>
+        <select class="form-select" id="priority" name="priority" <%= locked ? 'disabled' : '' %>>
           <option value="low" <%= ticket.priority === 'low' ? 'selected' : '' %>>Low</option>
           <option value="medium" <%= ticket.priority === 'medium' ? 'selected' : '' %>>Medium</option>
           <option value="high" <%= ticket.priority === 'high' ? 'selected' : '' %>>High</option>
@@ -66,10 +67,10 @@
     <% if (isAdmin) { %>
       <div class="form-section-label">Desk-only fields</div>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label for="status">Status</label>
-          <select id="status" name="status">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="status" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Status</label>
+          <select class="form-select" id="status" name="status">
             <option value="open" <%= ticket.status === 'open' ? 'selected' : '' %>>Open</option>
             <option value="in_progress" <%= ticket.status === 'in_progress' ? 'selected' : '' %>>In Progress</option>
             <option value="resolved" <%= ticket.status === 'resolved' ? 'selected' : '' %>>Resolved</option>
@@ -77,9 +78,9 @@
           </select>
         </div>
 
-        <div class="form-group">
-          <label for="assigned_to">Assigned to</label>
-          <select id="assigned_to" name="assigned_to">
+        <div class="col-md-6">
+          <label for="assigned_to" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Assigned to</label>
+          <select class="form-select" id="assigned_to" name="assigned_to">
             <option value="">Unassigned</option>
             <% admins.forEach(function(admin) { %>
               <option value="<%= admin.id %>" <%= ticket.assigned_to === admin.id ? 'selected' : '' %>><%= admin.name %></option>
@@ -89,7 +90,7 @@
       </div>
     <% } %>
 
-    <div class="form-actions">
+    <div class="d-flex gap-2 border-top pt-3 mt-4">
       <button type="submit" class="btn btn-primary" <%= locked ? 'disabled' : '' %>><i class="bi bi-check-lg"></i> Save changes</button>
       <a href="/tickets" class="btn btn-ghost"><i class="bi bi-x"></i> Cancel</a>
     </div>

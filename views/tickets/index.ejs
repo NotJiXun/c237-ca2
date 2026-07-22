@@ -14,18 +14,21 @@
     <h1><%= isAdmin ? "All Tickets" : "My Tickets" %></h1>
     <p><%= isAdmin ? "Every request currently logged with the desk." : "Requests you've raised, and where they stand." %></p>
   </div>
-  <a href="/tickets/new" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Log a new ticket</a>
 </div>
 
 <form method="GET" action="/tickets" class="toolbar">
-  <input
-    type="search"
-    name="search"
-    placeholder="Search by keyword..."
-    value="<%= q.search || '' %>"
-  >
+  <div class="input-group" style="min-width:200px;flex:1 1 200px;">
+    <span class="input-group-text"><i class="bi bi-search"></i></span>
+    <input
+      type="search"
+      class="form-control"
+      name="search"
+      placeholder="Search by keyword..."
+      value="<%= q.search || '' %>"
+    >
+  </div>
 
-  <select name="status">
+  <select name="status" class="form-select" style="min-width:130px;width:auto;">
     <option value="">All statuses</option>
     <option value="open" <%= q.status === 'open' ? 'selected' : '' %>>Open</option>
     <option value="in_progress" <%= q.status === 'in_progress' ? 'selected' : '' %>>In Progress</option>
@@ -33,29 +36,29 @@
     <option value="closed" <%= q.status === 'closed' ? 'selected' : '' %>>Closed</option>
   </select>
 
-  <select name="priority">
+  <select name="priority" class="form-select" style="min-width:130px;width:auto;">
     <option value="">All priorities</option>
     <option value="high" <%= q.priority === 'high' ? 'selected' : '' %>>High</option>
     <option value="medium" <%= q.priority === 'medium' ? 'selected' : '' %>>Medium</option>
     <option value="low" <%= q.priority === 'low' ? 'selected' : '' %>>Low</option>
   </select>
 
-  <select name="sort">
+  <select name="sort" class="form-select" style="min-width:130px;width:auto;">
     <option value="created_at" <%= (!q.sort || q.sort === 'created_at') ? 'selected' : '' %>>Newest first</option>
     <option value="priority" <%= q.sort === 'priority' ? 'selected' : '' %>>By priority</option>
   </select>
 
-  <div class="toolbar-actions">
-    <button type="submit" class="btn btn-primary">Apply</button>
-    <a href="/tickets" class="btn btn-ghost">Clear</a>
+  <div class="d-flex gap-2 ms-auto">
+    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> Apply</button>
+    <button type="button" class="btn btn-ghost" onclick="window.location.href='/tickets'"><i class="bi bi-funnel-fill"></i> Clear </button>
   </div>
 </form>
 
 <% if (list.length) { %>
-  <div class="ticket-list">
+  <div class="d-flex flex-column gap-2">
     <% list.forEach(function(ticket) { %>
-      <% // TODO: Student C — rename ticket-incomplete to ticket-stub when ready %>
-      <%- include('../partials/ticket-incomplete', { ticket: ticket }) %>
+
+      <%- include('../partials/ticket-stub', { ticket: ticket }) %>
     <% }) %>
   </div>
 <% } else { %>

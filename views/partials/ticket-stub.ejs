@@ -1,6 +1,4 @@
 <%
-  /* Expects a local `ticket` with: id, title, description, category,
-     priority, status, created_at, and optionally assignee_name. */
   var priorityClass = "priority-" + ticket.priority;
   var stampClass = "stamp-" + ticket.status;
   var statusLabel = ticket.status.replace("_", " ");
@@ -12,9 +10,9 @@
   </div>
 
   <div class="ticket-body">
-    <div class="ticket-top-row">
+    <div class="d-flex align-items-start justify-content-between gap-2">
       <div>
-        <p class="ticket-title"><a href="/tickets/<%= ticket.id %>"><%= ticket.title %></a></p>
+        <p class="ticket-title"><%= ticket.title %></p>
         <p class="ticket-desc"><%= ticket.description %></p>
       </div>
       <span class="stamp <%= stampClass %>"><%= statusLabel %></span>
@@ -26,11 +24,11 @@
       <span><%= ticket.assignee_name ? "assigned to " + ticket.assignee_name : "Unassigned" %></span>
     </div>
 
-    <div class="ticket-actions">
-      <a class="btn btn-ghost" href="/tickets/<%= ticket.id %>"><i class="bi bi-eye"></i></a>
-      <a class="btn btn-ghost" href="/tickets/<%= ticket.id %>/edit"><i class="bi bi-pencil"></i></a>
-      <form method="POST" action="/tickets/<%= ticket.id %>/delete" onsubmit="return confirm('Delete ticket #T-<%= String(ticket.id).padStart(4, '0') %>? This cannot be undone.');" style="display:inline;">
-        <button type="submit" class="btn-danger"><i class="bi bi-trash"></i></button>
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      <a class="btn btn-sm btn-ghost" href="/tickets/<%= ticket.id %>"><i class="bi bi-eye-fill"></i></a>
+      <a class="btn btn-sm btn-ghost" href="/tickets/<%= ticket.id %>/edit"><i class="bi bi-pencil-fill"></i></a>
+      <form method="POST" action="/tickets/<%= ticket.id %>/delete" onsubmit="return confirm('Delete ticket #T-<%= String(ticket.id).padStart(4, '0') %>? This cannot be undone.');" class="d-inline">
+        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash-fill"></i></button>
       </form>
     </div>
   </div>
