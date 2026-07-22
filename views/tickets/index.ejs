@@ -54,7 +54,8 @@
 <% if (list.length) { %>
   <div class="ticket-list">
     <% list.forEach(function(ticket) { %>
-      <%- include('../partials/ticket-stub', { ticket: ticket }) %>
+      <% // TODO: Student C — rename ticket-incomplete to ticket-stub when ready %>
+      <%- include('../partials/ticket-incomplete', { ticket: ticket }) %>
     <% }) %>
   </div>
 <% } else { %>
