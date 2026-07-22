@@ -148,6 +148,16 @@
             required
           >
         </div>
+        
+        <div class="form-group">
+          <label for="role">Account role</label>
+
+          <select id="role" name="role" required>
+            <option value="" disabled <%= !formData.role ? 'selected' : '' %>>Select a role</option>
+            <option value="user" <%= formData.role === 'user' ? 'selected' : '' %>>User</option>
+            <option value="admin" <%= formData.role === 'admin' ? 'selected' : '' %>>Admin</option>
+          </select>
+        </div>
 
         <div class="form-group">
           <label for="password">Password</label>

@@ -7,7 +7,7 @@ const flash = require("connect-flash");
 const authRoutes = require("./routes/authRoutes");
 // Student B: Ticket routes
 const ticketRoutes = require("./routes/ticketRoutes");
-const { requireAuth } = require("./middleware/auth");
+const { requireAuth, requireAdmin } = require("./middleware/auth");
 
 const app = express();
 
@@ -40,23 +40,25 @@ app.use("/", authRoutes);
 // Student B: Ticket routes
 app.use("/tickets", requireAuth, ticketRoutes);
 
-// Home page: send guests to login and logged-in users to dashboard.
+// Home page: send users to their role-based landing page.
 app.get("/", (req, res) => {
-	if (req.session.user) {
+	if (!req.session.user) {
+		return res.redirect("/login");
+	}
+	if (req.session.user.role === "admin") {
 		return res.redirect("/dashboard");
 	}
-
-	return res.redirect("/login");
+	return res.redirect("/tickets");
 });
 
-// Dashboard page: only accessible to logged-in users.
-app.get("/dashboard", requireAuth, (req, res) => {
+
+// Dashboard page: only accessible to admins.
+app.get("/dashboard", requireAdmin, (req, res) => {
 	return res.render("dashboard", {
 		errors: req.flash("error"),
 		messages: req.flash("success"),
 	});
 });
-
 app.listen(process.env.PORT || 3000, () =>
 	console.log("Server running at http://localhost:3000"),
 );
