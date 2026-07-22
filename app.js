@@ -5,6 +5,7 @@ const session = require("express-session");
 const flash = require("connect-flash");
 
 const authRoutes = require("./routes/authRoutes");
+const ticketRoutes = require("./routes/ticketRoutes");
 const { requireAuth } = require("./middleware/auth");
 
 const app = express();
@@ -34,6 +35,9 @@ app.use((req, res, next) => {
 
 // Authentication routes
 app.use("/", authRoutes);
+
+// Ticket routes
+app.use("/tickets", ticketRoutes);
 
 // Home page: send guests to login and logged-in users to dashboard.
 app.get("/", (req, res) => {
