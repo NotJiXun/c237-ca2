@@ -4,28 +4,64 @@ const db = require("../config/db");
 // listTickets: role-based visibility + search/filter/sort (Feature E).
 const listTickets = async (req, res) => {
 	try {
-		const userId = req.session.user.id;
-		const role = req.session.user.role;
+		const userId = req.session.user.id;   // logged-in user's id
+		const role = req.session.user.role;   // "user" or "admin"
 
-		const conditions = [];
-		const values = [];
+		const conditions = [];   // pieces to join with AND for the WHERE clause
+		const values = [];       // matching values for the ? placeholders, in order
 
-		// Role-based visibility (temporary stub logic)
+		// Role-based visibility: non-admins only see their own tickets
 		if (role !== "admin") {
 			conditions.push("created_by = ?");
 			values.push(userId);
 		}
 
+		// Feature E: Search — match keyword against title or description
+		if (req.query.search) {
+			conditions.push("(title LIKE ? OR description LIKE ?)");
+			// % wildcards let the keyword match anywhere in the text
+			values.push(`%${req.query.search}%`, `%${req.query.search}%`);
+		}
+
+		// Feature E: Filter — status
+		if (req.query.status) {
+			conditions.push("status = ?");
+			values.push(req.query.status);
+		}
+
+		// Feature E: Filter — priority
+		if (req.query.priority) {
+			conditions.push("priority = ?");
+			values.push(req.query.priority);
+		}
+
+		// Feature E: Filter — category
+		if (req.query.category) {
+			conditions.push("category = ?");
+			values.push(req.query.category);
+		}
+
+		// Combine every active condition with AND; skip WHERE entirely if none apply
 		const whereClause = conditions.length
 			? `WHERE ${conditions.join(" AND ")}`
 			: "";
-		const sql = `SELECT *, STATUS as status FROM tickets ${whereClause}`;
 
-		const [tickets] = await db.query(sql, values);
+		// Feature E: Sort — whitelist allowed columns/direction so the URL
+		// can't be used to inject arbitrary SQL (e.g. ?sort=password)
+		const allowedSort = ["created_at", "priority"];
+		const allowedOrder = ["asc", "desc"];
+
+		// Fall back to safe defaults if the query param is missing or invalid
+		const sortColumn = allowedSort.includes(req.query.sort) ? req.query.sort : "created_at";
+		const sortOrder = allowedOrder.includes(req.query.order) ? req.query.order : "desc";
+
+		const sql = `SELECT *, STATUS as status FROM tickets ${whereClause} ORDER BY ${sortColumn} ${sortOrder}`;
+
+		const [tickets] = await db.query(sql, values);   // values fill the ? placeholders safely
 
 		res.render("tickets/index", {
 			tickets,
-			query: req.query, // lets the view remember search/filter/sort values
+			query: req.query, // lets the view keep search/filter/sort selections after reload
 			errors: req.flash("error"),
 			messages: req.flash("success"),
 		});
@@ -39,10 +75,11 @@ const listTickets = async (req, res) => {
 // Student E function — Feature E
 const deleteTicket = async (req, res) => {
 	try {
-		const ticketId = req.params.id;
+		const ticketId = req.params.id;       // from the route /tickets/:id/delete
 		const userId = req.session.user.id;
 		const role = req.session.user.role;
 
+		// Look up the ticket first so we can check ownership/status before deleting
 		const [rows] = await db.query("SELECT * FROM tickets WHERE id = ?", [
 			ticketId,
 		]);
@@ -53,6 +90,8 @@ const deleteTicket = async (req, res) => {
 			return res.redirect("/tickets");
 		}
 
+		// Permission rule: admins can delete any ticket;
+		// regular users can only delete their own ticket, and only while it's still open
 		const isOwner = ticket.created_by === userId;
 		const canDelete = role === "admin" || (isOwner && ticket.status === "open");
 
