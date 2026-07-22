@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket #<%= ticket.id %> - <%= ticket.title %></title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; background-color: #f5f5f5; }
+        .container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        h1 { color: #333; margin-bottom: 20px; }
+
+        .ticket-meta { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+
+        .badge { padding: 5px 12px; border-radius: 15px; font-size: 14px; font-weight: bold; }
+
+        .priority-high { background-color: #ffebee; color: #c62828; }
+
+        .priority-medium { background-color: #fff3e0; color: #ef6c00; }
+
+        .priority-low { background-color: #e8f5e9; color: #2e7d32; }
+
+        .status-open { background-color: #e3f2fd; color: #1565c0; }
+
+        .status-closed { background-color: #f5f5f5; color: #616161; }
+
+        .status-resolved { background-color: #e8f5e9; color: #2e7d32; }
+
+        .field { margin-bottom: 20px; }
+
+        .field-label { font-weight: bold; color: #666; margin-bottom: 5px; display: block; }
+
+        .field-value { color: #333; line-height: 1.6; }
+
+        .description { background: #fafafa; padding: 15px; border-radius: 4px; border-left: 3px solid #007bff; }
+
+        .back-btn { display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; margin-top: 20px; }
+
+        .back-btn:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ticket #<%= ticket.id %>: <%= ticket.title %></h1>
+
+        <div class="ticket-meta">
+            <span class="badge priority-<%= ticket.priority %>">Priority: <%= ticket.priority %></span>
+            <span class="badge status-<%= ticket.status %>">Status: <%= ticket.status %></span>
+            <span class="badge" style="background-color: #e3f2fd; color: #1976d2;">Category: <%= ticket.category %></span>
+        </div>
+
+        <div class="field">
+            <span class="field-label">Description</span>
+            <div class="field-value description"><%= ticket.description %></div>
+        </div>
+
+        <div class="field">
+            <span class="field-label">Created By</span>
+            <div class="field-value"><%= ticket.creator_username %></div>
+        </div>
+
+        <div class="field">
+            <span class="field-label">Created At</span>
+            <div class="field-value"><%= new Date(ticket.created_at).toLocaleString() %></div>
+        </div>
+
+        <div class="field">
+            <span class="field-label">Last Updated</span>
+            <div class="field-value"><%= new Date(ticket.updated_at).toLocaleString() %></div>
+        </div>
+
+        <a href="/tickets" class="back-btn">← Back to Ticket List</a>
+    </div>
+</body>
+</html>
