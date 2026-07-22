@@ -8,8 +8,7 @@ router.get("/", requireAuth, ticketController.listTickets);
 
 // Student B
 router.get("/new", requireAuth, (req, res) => {
-	// TODO: Student B — change ticket: {} to formData: {} (template uses formData, not ticket)
-	res.render("tickets/new", { errors: [], ticket: {} });
+	res.render("tickets/new", { errors: [], formData: {} });
 });
 // Student B
 router.post("/", requireAuth, ticketController.createTicket);

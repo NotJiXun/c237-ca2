@@ -54,8 +54,7 @@ const deleteTicket = async (req, res) => {
 		}
 
 		const isOwner = ticket.created_by === userId;
-		const canDelete =
-			role === "admin" || (isOwner && ticket.status === "open");
+		const canDelete = role === "admin" || (isOwner && ticket.status === "open");
 
 		if (!canDelete) {
 			req.flash("error", "You are not allowed to delete this ticket.");
@@ -75,25 +74,23 @@ const deleteTicket = async (req, res) => {
 // Student B: Handle POST request to create new ticket
 const createTicket = async (req, res) => {
 	try {
-		const { title, description, priority, category } = req.body;
+		// prevent whitespace submission
+		const title = req.body.title?.trim();
+		const description = req.body.description?.trim();
+		const { priority, category } = req.body;
 		const userId = req.session.user.id;
 
-		// Basic validation
 		if (!title || !description) {
-			// TODO: Student B — re-render with formData instead of redirect to preserve submitted values
-			req.flash("error", "Title and description are required.");
-			return res.redirect("/tickets/new");
+			return res.render("tickets/new", {
+				errors: ["Title and description are required."],
+				formData: { title, description, priority, category },
+				messages: [],
+			});
 		}
 
 		await db.query(
 			"INSERT INTO tickets (title, description, priority, category, status, created_by) VALUES (?, ?, ?, ?, 'open', ?)",
-			[
-				title,
-				description,
-				priority || "medium",
-				category || "general",
-				userId,
-			],
+			[title, description, priority || "medium", category || "general", userId],
 		);
 
 		req.flash("success", "Ticket created successfully.");
