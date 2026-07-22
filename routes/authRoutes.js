@@ -1,9 +1,9 @@
 const express = require("express");
 const authController = require("../controllers/authController");
 const {
-    validateRegistration,
-    requireAuth,
-    requireGuest,
+	validateRegistration,
+	requireAuth,
+	requireGuest,
 } = require("../middleware/auth");
 
 const router = express.Router();
@@ -11,10 +11,10 @@ const router = express.Router();
 // Registration routes.
 router.get("/register", requireGuest, authController.showRegister);
 router.post(
-    "/register",
-    requireGuest,
-    validateRegistration,
-    authController.register,
+	"/register",
+	requireGuest,
+	validateRegistration,
+	authController.register,
 );
 
 // Login and logout routes.
@@ -26,9 +26,10 @@ router.get("/logout", requireAuth, authController.logout);
 router.get("/profile", requireAuth, authController.showProfile);
 router.post("/profile", requireAuth, authController.updateProfile);
 router.post(
-    "/profile/change-password",
-    requireAuth,
-    authController.changePassword,
+	"/profile/change-password",
+	requireAuth,
+	authController.changePassword,
 );
 
 module.exports = router;
+
