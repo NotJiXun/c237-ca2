@@ -76,7 +76,7 @@ const listTickets = async (req, res) => {
 	}
 };
 
-// Student E function — Feature E
+// function delete — Feature E
 const deleteTicket = async (req, res) => {
 	try {
 		const ticketId = req.params.id; // from the route /tickets/:id/delete
