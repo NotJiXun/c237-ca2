@@ -4,8 +4,8 @@ const express = require("express");
 const session = require("express-session");
 const flash = require("connect-flash");
 
+const db = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
-// Student B: Ticket routes
 const ticketRoutes = require("./routes/ticketRoutes");
 const { requireAuth } = require("./middleware/auth");
 
@@ -31,6 +31,30 @@ app.use(flash());
 // Make the current logged-in user available to all pages.
 app.use((req, res, next) => {
 	res.locals.currentUser = req.session.user || null;
+	next();
+});
+
+// Fetch dashboard stats for all authenticated routes so navbar can show them.
+app.use(async (req, res, next) => {
+	if (!req.session.user) return next();
+	try {
+		const userId = req.session.user.id;
+		const role = req.session.user.role;
+		const where =
+			role === "admin" ? "" : "WHERE created_by = ?";
+		const params = role === "admin" ? [] : [userId];
+		const [rows] = await db.query(
+			`SELECT status, COUNT(*) AS count FROM tickets ${where} GROUP BY status`,
+			params,
+		);
+		const stats = { open: 0, in_progress: 0, resolved: 0, closed: 0 };
+		rows.forEach((r) => {
+			if (r.status in stats) stats[r.status] = r.count;
+		});
+		res.locals.stats = stats;
+	} catch {
+		res.locals.stats = { open: 0, in_progress: 0, resolved: 0, closed: 0 };
+	}
 	next();
 });
 

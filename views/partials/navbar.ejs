@@ -1,45 +1,62 @@
 <%
-  /* Optional: controllers can pass `currentPath` (e.g. req.path) so the
-     matching nav link gets the .active state. Falls back gracefully if not set. */
   var activePath = typeof currentPath !== "undefined" ? currentPath : "";
   var user = typeof currentUser !== "undefined" ? currentUser : null;
   var isAdmin = user && user.role === "admin";
+  var s = typeof stats !== "undefined" ? stats : { open: 0, in_progress: 0, resolved: 0, closed: 0 };
 %>
-<aside class="sidebar">
-  <div class="brand">
-    <div class="brand-mark">TD</div>
-    <div class="brand-text">
-      <h1>TicketDesk</h1>
-      <span>Internal Support Desk</span>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-left">
+      <a href="/dashboard" class="brand-link">
+        <span class="brand-icon"><i class="bi bi-ticket-detailed"></i></span>
+        <span class="brand-name">TicketDesk</span>
+      </a>
+    </div>
+
+    <div class="topbar-center">
+      <a class="nav-item <%= activePath === '/dashboard' ? 'active' : '' %>" href="/dashboard">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="nav-item <%= activePath === '/tickets' ? 'active' : '' %>" href="/tickets">
+        <i class="bi bi-list-task"></i> <%= isAdmin ? "All tickets" : "My tickets" %>
+      </a>
+      <a class="nav-item <%= activePath === '/tickets/new' ? 'active' : '' %>" href="/tickets/new">
+        <i class="bi bi-plus-circle"></i> New ticket
+      </a>
+    </div>
+
+    <div class="topbar-right">
+      <% if (user) { %>
+        <a class="nav-item <%= activePath === '/profile' ? 'active' : '' %>" href="/profile">
+          <i class="bi bi-person-circle"></i> <%= user.name %>
+        </a>
+        <a class="nav-item" href="/logout"><i class="bi bi-box-arrow-right"></i></a>
+      <% } %>
     </div>
   </div>
 
-  <nav class="nav-group">
-    <div class="nav-label">Overview</div>
-    <a class="nav-link <%= activePath === '/dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
-
-    <div class="nav-label">Tickets</div>
-    <a class="nav-link <%= activePath === '/tickets' ? 'active' : '' %>" href="/tickets">
-      <%= isAdmin ? "All tickets" : "My tickets" %>
-    </a>
-    <a class="nav-link <%= activePath === '/tickets/new' ? 'active' : '' %>" href="/tickets/new">Log a new ticket</a>
-
-    <div class="nav-label">Account</div>
-    <a class="nav-link <%= activePath === '/profile' ? 'active' : '' %>" href="/profile">Profile</a>
-  </nav>
-
-  <% if (user) { %>
-    <div class="sidebar-footer">
-      <div class="user-chip">
-        <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
-        <div class="user-meta">
-          <strong><%= user.name %></strong>
-          <span class="role-pill"><%= user.role %></span>
-        </div>
-      </div>
-      <a class="btn btn-ghost" style="display:block; text-align:center;" href="/logout">Log out</a>
+  <div class="stat-bar">
+    <div class="stat-item stat-open">
+      <i class="bi bi-envelope-open"></i>
+      <span class="stat-num"><%= s.open %></span>
+      <span class="stat-lbl">Open</span>
     </div>
-  <% } %>
-</aside>
+    <div class="stat-item stat-progress">
+      <i class="bi bi-arrow-repeat"></i>
+      <span class="stat-num"><%= s.in_progress %></span>
+      <span class="stat-lbl">In Progress</span>
+    </div>
+    <div class="stat-item stat-resolved">
+      <i class="bi bi-check-circle"></i>
+      <span class="stat-num"><%= s.resolved %></span>
+      <span class="stat-lbl">Resolved</span>
+    </div>
+    <div class="stat-item stat-closed">
+      <i class="bi bi-archive"></i>
+      <span class="stat-num"><%= s.closed %></span>
+      <span class="stat-lbl">Closed</span>
+    </div>
+  </div>
+</nav>
 
 <main class="main-content">

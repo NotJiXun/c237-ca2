@@ -14,7 +14,7 @@
     <h1><%= isAdmin ? "All Tickets" : "My Tickets" %></h1>
     <p><%= isAdmin ? "Every request currently logged with the desk." : "Requests you've raised, and where they stand." %></p>
   </div>
-  <a href="/tickets/new" class="btn btn-primary">+ Log a new ticket</a>
+  <a href="/tickets/new" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Log a new ticket</a>
 </div>
 
 <form method="GET" action="/tickets" class="toolbar">

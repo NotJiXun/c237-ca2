@@ -4,11 +4,11 @@ const db = require("../config/db");
 // listTickets: role-based visibility + search/filter/sort (Feature E).
 const listTickets = async (req, res) => {
 	try {
-		const userId = req.session.user.id;   // logged-in user's id
-		const role = req.session.user.role;   // "user" or "admin"
+		const userId = req.session.user.id; // logged-in user's id
+		const role = req.session.user.role; // "user" or "admin"
 
-		const conditions = [];   // pieces to join with AND for the WHERE clause
-		const values = [];       // matching values for the ? placeholders, in order
+		const conditions = []; // pieces to join with AND for the WHERE clause
+		const values = []; // matching values for the ? placeholders, in order
 
 		// Role-based visibility: non-admins only see their own tickets
 		if (role !== "admin") {
@@ -52,12 +52,16 @@ const listTickets = async (req, res) => {
 		const allowedOrder = ["asc", "desc"];
 
 		// Fall back to safe defaults if the query param is missing or invalid
-		const sortColumn = allowedSort.includes(req.query.sort) ? req.query.sort : "created_at";
-		const sortOrder = allowedOrder.includes(req.query.order) ? req.query.order : "desc";
+		const sortColumn = allowedSort.includes(req.query.sort)
+			? req.query.sort
+			: "created_at";
+		const sortOrder = allowedOrder.includes(req.query.order)
+			? req.query.order
+			: "desc";
 
 		const sql = `SELECT *, STATUS as status FROM tickets ${whereClause} ORDER BY ${sortColumn} ${sortOrder}`;
 
-		const [tickets] = await db.query(sql, values);   // values fill the ? placeholders safely
+		const [tickets] = await db.query(sql, values); // values fill the ? placeholders safely
 
 		res.render("tickets/index", {
 			tickets,
@@ -75,7 +79,7 @@ const listTickets = async (req, res) => {
 // Student E function — Feature E
 const deleteTicket = async (req, res) => {
 	try {
-		const ticketId = req.params.id;       // from the route /tickets/:id/delete
+		const ticketId = req.params.id; // from the route /tickets/:id/delete
 		const userId = req.session.user.id;
 		const role = req.session.user.role;
 
@@ -110,7 +114,7 @@ const deleteTicket = async (req, res) => {
 	}
 };
 
-// Student B: Handle POST request to create new ticket
+// Student B
 const createTicket = async (req, res) => {
 	try {
 		// prevent whitespace submission
@@ -191,3 +195,4 @@ module.exports = {
 	showTicket,
 	// updateTicket
 };
+

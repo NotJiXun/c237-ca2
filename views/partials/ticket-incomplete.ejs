@@ -23,13 +23,14 @@
     <div class="ticket-meta">
       <% if (ticket.category) { %><span><%= ticket.category %></span><% } %>
       <span>opened <%= new Date(ticket.created_at).toLocaleDateString() %></span>
-      <span><%= ticket.assignee_name ? "assigned to " + ticket.assignee_name : "unassigned" %></span>
+      <span><%= ticket.assignee_name ? "assigned to " + ticket.assignee_name : "Unassigned" %></span>
     </div>
 
     <div class="ticket-actions">
-      <a class="btn btn-ghost" href="/tickets/<%= ticket.id %>/edit">Edit</a>
+      <a class="btn btn-ghost" href="/tickets/<%= ticket.id %>"><i class="bi bi-eye"></i></a>
+      <a class="btn btn-ghost" href="/tickets/<%= ticket.id %>/edit"><i class="bi bi-pencil"></i></a>
       <form method="POST" action="/tickets/<%= ticket.id %>/delete" onsubmit="return confirm('Delete ticket #T-<%= String(ticket.id).padStart(4, '0') %>? This cannot be undone.');" style="display:inline;">
-        <button type="submit" class="btn-danger">Delete</button>
+        <button type="submit" class="btn-danger"><i class="bi bi-trash"></i></button>
       </form>
     </div>
   </div>
