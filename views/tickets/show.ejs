@@ -1,74 +1,61 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ticket #<%= ticket.id %> - <%= ticket.title %></title>
-    <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 20px; background-color: #f5f5f5; }
-        .container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        h1 { color: #333; margin-bottom: 20px; }
+<%- include('../partials/head', { title: 'Ticket #' + ticket.id }) %>
+<%- include('../partials/navbar', { currentPath: '/tickets' }) %>
 
-        .ticket-meta { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+<%
+  var statusLabel = ticket.status.replace("_", " ");
+  var priorityLabel = ticket.priority.charAt(0).toUpperCase() + ticket.priority.slice(1);
+  var stampClass = "stamp-" + ticket.status;
+  var priorityDotClass = "priority-" + ticket.priority;
+%>
 
-        .badge { padding: 5px 12px; border-radius: 15px; font-size: 14px; font-weight: bold; }
+<%- include('../partials/flash') %>
 
-        .priority-high { background-color: #ffebee; color: #c62828; }
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-ticket-detailed-fill"></i> Ticket #<%= ticket.id %></h1>
+    <p><%= ticket.title %></p>
+  </div>
+  <div style="display:flex;gap:0.5rem;">
+    <a href="/tickets" class="btn btn-ghost"><i class="bi bi-arrow-left"></i> Back</a>
+    <a href="/tickets/<%= ticket.id %>/edit" class="btn btn-primary"><i class="bi bi-pencil-fill"></i> Edit</a>
+  </div>
+</div>
 
-        .priority-medium { background-color: #fff3e0; color: #ef6c00; }
+<div class="form-card w-100">
+  <div class="ticket-id-flag">#T-<%= String(ticket.id).padStart(4, "0") %></div>
 
-        .priority-low { background-color: #e8f5e9; color: #2e7d32; }
+  <div class="d-flex gap-3 flex-wrap mb-4">
+    <span class="stamp <%= stampClass %>"><%= statusLabel %></span>
+    <span class="stamp" style="background:#fffbeb;color:#92400e;">
+      <span class="priority-dot <%= priorityDotClass %>" style="display:inline-block;vertical-align:middle;margin-right:4px;"></span>
+      <%= priorityLabel %>
+    </span>
+    <span class="stamp" style="background:#f0f9ff;color:#0369a1;">
+      <i class="bi bi-tag-fill"></i> <%= ticket.category %>
+    </span>
+  </div>
 
-        .status-open { background-color: #e3f2fd; color: #1565c0; }
-
-        .status-closed { background-color: #f5f5f5; color: #616161; }
-
-        .status-resolved { background-color: #e8f5e9; color: #2e7d32; }
-
-        .field { margin-bottom: 20px; }
-
-        .field-label { font-weight: bold; color: #666; margin-bottom: 5px; display: block; }
-
-        .field-value { color: #333; line-height: 1.6; }
-
-        .description { background: #fafafa; padding: 15px; border-radius: 4px; border-left: 3px solid #007bff; }
-
-        .back-btn { display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 4px; margin-top: 20px; }
-
-        .back-btn:hover { background-color: #0056b3; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>Ticket #<%= ticket.id %>: <%= ticket.title %></h1>
-
-        <div class="ticket-meta">
-            <span class="badge priority-<%= ticket.priority %>">Priority: <%= ticket.priority %></span>
-            <span class="badge status-<%= ticket.status %>">Status: <%= ticket.status %></span>
-            <span class="badge" style="background-color: #e3f2fd; color: #1976d2;">Category: <%= ticket.category %></span>
-        </div>
-
-        <div class="field">
-            <span class="field-label">Description</span>
-            <div class="field-value description"><%= ticket.description %></div>
-        </div>
-
-        <div class="field">
-            <span class="field-label">Created By</span>
-            <div class="field-value"><%= ticket.creator_username %></div>
-        </div>
-
-        <div class="field">
-            <span class="field-label">Created At</span>
-            <div class="field-value"><%= new Date(ticket.created_at).toLocaleString() %></div>
-        </div>
-
-        <div class="field">
-            <span class="field-label">Last Updated</span>
-            <div class="field-value"><%= new Date(ticket.updated_at).toLocaleString() %></div>
-        </div>
-
-        <a href="/tickets" class="back-btn">← Back to Ticket List</a>
+  <div class="mb-3">
+    <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Description</label>
+    <div class="description-box">
+      <%= ticket.description %>
     </div>
-</body>
-</html>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Created by</label>
+      <div class="text-secondary pt-1"><i class="bi bi-person-fill"></i> <%= ticket.creator_username %></div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Created at</label>
+      <div class="text-secondary pt-1"><i class="bi bi-calendar-fill"></i> <%= new Date(ticket.created_at).toLocaleString() %></div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Last updated</label>
+      <div class="text-secondary pt-1"><i class="bi bi-clock-fill"></i> <%= new Date(ticket.updated_at).toLocaleString() %></div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

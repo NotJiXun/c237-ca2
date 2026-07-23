@@ -1,45 +1,68 @@
 <%
-  /* Optional: controllers can pass `currentPath` (e.g. req.path) so the
-     matching nav link gets the .active state. Falls back gracefully if not set. */
   var activePath = typeof currentPath !== "undefined" ? currentPath : "";
   var user = typeof currentUser !== "undefined" ? currentUser : null;
   var isAdmin = user && user.role === "admin";
+  var s = typeof stats !== "undefined" ? stats : { open: 0, in_progress: 0, resolved: 0, closed: 0 };
 %>
-<aside class="sidebar">
-  <div class="brand">
-    <div class="brand-mark">TD</div>
-    <div class="brand-text">
-      <h1>TicketDesk</h1>
-      <span>Internal Support Desk</span>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <div class="d-flex align-items-center">
+      <a href="/dashboard" class="brand-link">
+        <span class="brand-icon"><i class="bi bi-ticket-detailed-fill"></i></span>
+        <span class="brand-name">TicketDesk</span>
+      </a>
+    </div>
+
+    <div class="topbar-center">
+      <a class="nav-item <%= activePath === '/dashboard' ? 'active' : '' %>" href="/dashboard">
+        <i class="bi bi-speedometer2"></i> Dashboard
+      </a>
+      <a class="nav-item <%= activePath === '/tickets' ? 'active' : '' %>" href="/tickets">
+        <i class="bi bi-list-task"></i> <%= isAdmin ? "All Tickets" : "My tickets" %>
+      </a>
+      <a class="nav-item <%= activePath === '/tickets/new' ? 'active' : '' %>" href="/tickets/new">
+        <i class="bi bi-plus-circle-fill"></i> New Ticket
+      </a>
+    </div>
+
+    <div class="topbar-right">
+      <% if (user) { %>
+        <div class="dropdown">
+          <a class="nav-item dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="bi bi-person-circle"></i> <%= user.name %>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/profile"><i class="bi bi-gear-fill"></i> Account Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="/logout"><i class="bi bi-box-arrow-right"></i> Log Out</a></li>
+          </ul>
+        </div>
+      <% } %>
     </div>
   </div>
 
-  <nav class="nav-group">
-    <div class="nav-label">Overview</div>
-    <a class="nav-link <%= activePath === '/dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a>
-
-    <div class="nav-label">Tickets</div>
-    <a class="nav-link <%= activePath === '/tickets' ? 'active' : '' %>" href="/tickets">
-      <%= isAdmin ? "All tickets" : "My tickets" %>
-    </a>
-    <a class="nav-link <%= activePath === '/tickets/new' ? 'active' : '' %>" href="/tickets/new">Log a new ticket</a>
-
-    <div class="nav-label">Account</div>
-    <a class="nav-link <%= activePath === '/profile' ? 'active' : '' %>" href="/profile">Profile</a>
-  </nav>
-
-  <% if (user) { %>
-    <div class="sidebar-footer">
-      <div class="user-chip">
-        <div class="user-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
-        <div class="user-meta">
-          <strong><%= user.name %></strong>
-          <span class="role-pill"><%= user.role %></span>
-        </div>
-      </div>
-      <a class="btn btn-ghost" style="display:block; text-align:center;" href="/logout">Log out</a>
+  <div class="stat-bar">
+    <div class="stat-item stat-open">
+      <i class="bi bi-envelope-open-fill"></i>
+      <span class="fw-bold fs-6 lh-1"><%= s.open %></span>
+      <span class="small text-secondary d-none d-md-inline">Open</span>
     </div>
-  <% } %>
-</aside>
+    <div class="stat-item stat-progress">
+      <i class="bi bi-arrow-repeat"></i>
+      <span class="fw-bold fs-6 lh-1"><%= s.in_progress %></span>
+      <span class="small text-secondary d-none d-md-inline">In Progress</span>
+    </div>
+    <div class="stat-item stat-resolved">
+      <i class="bi bi-check-circle-fill"></i>
+      <span class="fw-bold fs-6 lh-1"><%= s.resolved %></span>
+      <span class="small text-secondary d-none d-md-inline">Resolved</span>
+    </div>
+    <div class="stat-item stat-closed">
+      <i class="bi bi-archive-fill"></i>
+      <span class="fw-bold fs-6 lh-1"><%= s.closed %></span>
+      <span class="small text-secondary d-none d-md-inline">Closed</span>
+    </div>
+  </div>
+</nav>
 
 <main class="main-content">

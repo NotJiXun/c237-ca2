@@ -17,10 +17,11 @@
 <div class="form-card">
   <form method="POST" action="/tickets">
 
-    <div class="form-group">
-      <label for="title">Title</label>
+    <div class="mb-3">
+      <label for="title" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Title</label>
       <input
         type="text"
+        class="form-control"
         id="title"
         name="title"
         placeholder="e.g. Can't connect to office VPN"
@@ -29,9 +30,10 @@
       >
     </div>
 
-    <div class="form-group">
-      <label for="description">Description</label>
+    <div class="mb-3">
+      <label for="description" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Description</label>
       <textarea
+        class="form-control"
         id="description"
         name="description"
         rows="5"
@@ -40,10 +42,10 @@
       ><%= formData.description || '' %></textarea>
     </div>
 
-    <div class="form-row">
-      <div class="form-group">
-        <label for="category">Category</label>
-        <select id="category" name="category">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="category" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Category</label>
+        <select class="form-select" id="category" name="category">
           <option value="">Select a category</option>
           <option value="hardware" <%= formData.category === 'hardware' ? 'selected' : '' %>>Hardware</option>
           <option value="software" <%= formData.category === 'software' ? 'selected' : '' %>>Software</option>
@@ -53,9 +55,9 @@
         </select>
       </div>
 
-      <div class="form-group">
-        <label for="priority">Priority</label>
-        <select id="priority" name="priority">
+      <div class="col-md-6">
+        <label for="priority" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Priority</label>
+        <select class="form-select" id="priority" name="priority">
           <option value="low" <%= formData.priority === 'low' ? 'selected' : '' %>>Low — can wait</option>
           <option value="medium" <%= (!formData.priority || formData.priority === 'medium') ? 'selected' : '' %>>Medium — normal</option>
           <option value="high" <%= formData.priority === 'high' ? 'selected' : '' %>>High — blocking work</option>
@@ -63,9 +65,9 @@
       </div>
     </div>
 
-    <div class="form-actions">
-      <button type="submit" class="btn btn-primary">Submit ticket</button>
-      <a href="/tickets" class="btn btn-ghost">Cancel</a>
+    <div class="d-flex gap-2 border-top pt-3 mt-4">
+      <button type="submit" class="btn btn-primary"><i class="bi bi-send-fill"></i> Submit ticket</button>
+      <a href="/tickets" class="btn btn-ghost"><i class="bi bi-x"></i> Cancel</a>
     </div>
   </form>
 </div>
