@@ -15,7 +15,6 @@ const register = async (req, res) => {
     const name = req.body.name.trim();
     const email = req.body.email.trim().toLowerCase();
     const password = req.body.password;
-    const role = req.body.role;
 
     try {
         // Check whether the email already exists.
@@ -26,18 +25,18 @@ const register = async (req, res) => {
 
         if (existingUsers.length > 0) {
             req.flash("error", "This email is already registered.");
-            req.flash("formData", { name, email, role });
+            req.flash("formData", { name, email });
             return res.redirect("/register");
         }
 
         // Hash the password before storing it in MySQL.
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Store the selected role after validation in middleware/auth.js.
+        // Public registration always creates a normal user account.
         await db.query(
             `INSERT INTO users (name, email, password, role)
-             VALUES (?, ?, ?, ?)`,
-            [name, email, hashedPassword, role],
+             VALUES (?, ?, ?, 'user')`,
+            [name, email, hashedPassword],
         );
 
         req.flash("success", "Registration successful. Please log in.");
@@ -60,7 +59,7 @@ const register = async (req, res) => {
             req.flash("error", "Unable to register. Please try again.");
         }
 
-        req.flash("formData", { name, email, role });
+        req.flash("formData", { name, email });
         return res.redirect("/register");
     }
 };

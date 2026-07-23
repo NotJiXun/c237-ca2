@@ -72,16 +72,6 @@
         </div>
         
         <div class="mb-3">
-          <label for="role" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Account role</label>
-
-          <select class="form-select" id="role" name="role" required>
-            <option value="" disabled <%= !formData.role ? 'selected' : '' %>>Select a role</option>
-            <option value="user" <%= formData.role === 'user' ? 'selected' : '' %>>User</option>
-            <option value="admin" <%= formData.role === 'admin' ? 'selected' : '' %>>Admin</option>
-          </select>
-        </div>
-
-        <div class="mb-3">
           <label for="password" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Password</label>
 
           <input
