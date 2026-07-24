@@ -258,6 +258,9 @@ a:hover { text-decoration: underline; }
   margin-top: 0.15rem;
 }
 
+.ticket-meta span {
+  text-transform: capitalize;
+}
 
 .stamp {
   display: inline-block;
