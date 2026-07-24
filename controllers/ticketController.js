@@ -282,6 +282,7 @@ const updateTicket = async (req, res) => {
 
 		const { title, description, category, priority, status, assigned_to } =
 			req.body;
+		const imagePath = req.file ? "/uploads/" + req.file.filename : ticket.image_path;
 
 		if (role === "admin") {
 			await db.query(
@@ -293,7 +294,8 @@ const updateTicket = async (req, res) => {
                     category=?,
                     priority=?,
                     status=?,
-                    assigned_to=?
+                    assigned_to=?,
+                    image_path=?
                 WHERE id=?
                 `,
 				[
@@ -303,6 +305,7 @@ const updateTicket = async (req, res) => {
 					priority,
 					status,
 					assigned_to || null,
+					imagePath,
 					ticketId,
 				],
 			);
@@ -314,10 +317,11 @@ const updateTicket = async (req, res) => {
                     title=?,
                     description=?,
                     category=?,
-                    priority=?
+                    priority=?,
+                    image_path=?
                 WHERE id=?
                 `,
-				[title.trim(), description.trim(), category, priority, ticketId],
+				[title.trim(), description.trim(), category, priority, imagePath, ticketId],
 			);
 		}
 
