@@ -54,10 +54,10 @@
   </div>
 </form>
 
+<%# STUDENT C: Rendering the ticket feed based on backend query %>
 <% if (list.length) { %>
   <div class="d-flex flex-column gap-2">
     <% list.forEach(function(ticket) { %>
-
       <%- include('../partials/ticket-stub', { ticket: ticket }) %>
     <% }) %>
   </div>
