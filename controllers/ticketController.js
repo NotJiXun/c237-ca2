@@ -153,7 +153,7 @@ const showTicket = async (req, res) => {
 		const role = req.session.user.role;
 
 		const [rows] = await db.query(
-			`SELECT t.*, t.STATUS as status, u.username as creator_username
+			`SELECT t.*, t.STATUS as status, u.name as creator_username
              FROM tickets t
              JOIN users u ON t.created_by = u.id
              WHERE t.id = ?`,
@@ -214,7 +214,7 @@ const showEditForm = async (req, res) => {
 
         if (role === "admin") {
             const [adminRows] = await db.query(
-                "SELECT id, username FROM users WHERE role='admin'"
+                "SELECT id, name FROM users WHERE role='admin'"
             );
             admins = adminRows;
         }
