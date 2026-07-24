@@ -81,6 +81,76 @@ const listTickets = async (req, res) => {
     }
 };
 
+// function delete — Feature E
+const deleteTicket = async (req, res) => {
+    try {
+		const ticketId = req.params.id; // from the route /tickets/:id/delete
+		const userId = req.session.user.id;
+		const role = req.session.user.role;
+
+		// Look up the ticket first so we can check ownership/status before deleting
+		const [rows] = await db.query("SELECT * FROM tickets WHERE id = ?", [
+			ticketId,
+		]);
+		const ticket = rows[0];
+
+		if (!ticket) {
+			req.flash("error", "Ticket not found.");
+			return res.redirect("/tickets");
+		}
+
+		// Permission rule: admins can delete any ticket;
+		// regular users can only delete their own ticket, and only while it's in progress
+		const isOwner = ticket.created_by === userId;
+		const canDelete = role === "admin" || (isOwner && ticket.status === "in_progress");
+
+		if (!canDelete) {
+			req.flash("error", "You are not allowed to delete this ticket.");
+			return res.redirect("/tickets");
+		}
+
+		await db.query("DELETE FROM tickets WHERE id = ?", [ticketId]);
+		req.flash("success", "Ticket deleted successfully.");
+		return res.redirect("/tickets");
+	} catch (err) {
+		console.error("Delete ticket error:", err);
+		req.flash("error", "Unable to delete ticket.");
+		return res.redirect("/tickets");
+	}
+};
+
+// Student B
+const createTicket = async (req, res) => {
+    try {
+        // prevent whitespace submission
+        const title = req.body.title?.trim();
+        const description = req.body.description?.trim();
+        const { priority, category } = req.body;
+        const userId = req.session.user.id;
+        const imagePath = req.file ? "/uploads/" + req.file.filename : null;
+
+        if (!title || !description) {
+            return res.render("tickets/new", {
+                errors: ["Title and description are required."],
+                formData: { title, description, priority, category },
+                messages: [],
+            });
+        }
+
+        await db.query(
+            "INSERT INTO tickets (title, description, priority, category, status, created_by, image_path) VALUES (?, ?, ?, ?, 'open', ?, ?)",
+            [title, description, priority || "medium", category || "general", userId, imagePath],
+        );
+
+        req.flash("success", "Ticket created successfully.");
+        return res.redirect("/tickets");
+    } catch (err) {
+        console.error("Create ticket error:", err);
+        req.flash("error", "Unable to create ticket.");
+        return res.redirect("/tickets/new");
+    }
+};
+
 // Student C: Display single ticket details
 const showTicket = async (req, res) => {
     try {
@@ -340,6 +410,8 @@ const updateTicket = async (req, res) => {
             );
 
         }
+
+        
 
         req.flash("success","Ticket updated successfully.");
 
