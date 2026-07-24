@@ -1,7 +1,7 @@
 const express = require("express");
 const ticketController = require("../controllers/ticketController");
 const { requireAuth } = require("../middleware/auth");
-const upload = require("../middleware/upload"); // import multer instance
+const upload = require("../middleware/upload");
 
 const router = express.Router();
 
@@ -9,15 +9,9 @@ router.get("/", requireAuth, ticketController.listTickets);
 
 // Student B
 router.get("/new", requireAuth, (req, res) => {
-	res.render("tickets/new", { errors: [], formData: {} });
+    res.render("tickets/new", { errors: req.flash("error"), formData: {} });
 });
-
-router.post(
-	"/",
-	requireAuth,
-	upload.singleImage,
-	ticketController.createTicket,
-);
+router.post("/", requireAuth, upload.singleImage, ticketController.createTicket);
 
 // Student D - Edit Ticket
 router.get("/:id/edit", requireAuth, ticketController.showEditForm);

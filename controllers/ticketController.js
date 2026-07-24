@@ -120,46 +120,34 @@ const deleteTicket = async (req, res) => {
 
 // Student B
 const createTicket = async (req, res) => {
-	try {
-		// prevent whitespace submission
-		const title = req.body.title?.trim();
-		const description = req.body.description?.trim();
-		const { priority, category } = req.body;
-		const userId = req.session.user.id;
+    try {
+        // prevent whitespace submission
+        const title = req.body.title?.trim();
+        const description = req.body.description?.trim();
+        const { priority, category } = req.body;
+        const userId = req.session.user.id;
+        const imagePath = req.file ? "/uploads/" + req.file.filename : null;
 
-		// read uploaded file from multer
-		// req.file set by multer after upload.singleImage runs
-		// use unique filename (see upload.js) and produce the public url
-		const imagePath = req.file ? "/uploads/" + req.file.filename : null;
+        if (!title || !description) {
+            return res.render("tickets/new", {
+                errors: ["Title and description are required."],
+                formData: { title, description, priority, category },
+                messages: [],
+            });
+        }
 
-		if (!title || !description) {
-			return res.render("tickets/new", {
-				errors: ["Title and description are required."],
-				formData: { title, description, priority, category },
-				messages: [],
-			});
-		}
+        await db.query(
+            "INSERT INTO tickets (title, description, priority, category, status, created_by, image_path) VALUES (?, ?, ?, ?, 'open', ?, ?)",
+            [title, description, priority || "medium", category || "general", userId, imagePath],
+        );
 
-		// prevent SQL injection via parameterized queries, so user input never concat into SQL string
-		await db.query(
-			"INSERT INTO tickets (title, description, priority, category, status, created_by, image_path) VALUES (?, ?, ?, ?, 'open', ?, ?)",
-			[
-				title,
-				description,
-				priority || "medium",
-				category || "general",
-				userId,
-				imagePath,
-			],
-		);
-
-		req.flash("success", "Ticket created successfully.");
-		return res.redirect("/tickets");
-	} catch (err) {
-		console.error("Create ticket error:", err);
-		req.flash("error", "Unable to create ticket.");
-		return res.redirect("/tickets/new");
-	}
+        req.flash("success", "Ticket created successfully.");
+        return res.redirect("/tickets");
+    } catch (err) {
+        console.error("Create ticket error:", err);
+        req.flash("error", "Unable to create ticket.");
+        return res.redirect("/tickets/new");
+    }
 };
 
 // Student C: Display single ticket details
