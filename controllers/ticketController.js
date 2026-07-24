@@ -266,6 +266,9 @@ const updateTicket = async (req, res) => {
         const ticket = rows[0];
 
         const isOwner = ticket.created_by === userId;
+        const { title, description, category, priority, status, assigned_to } =
+            req.body;
+        const imagePath = req.file ? "/uploads/" + req.file.filename : ticket.image_path;
 
         if(role !== "admin" && !isOwner){
 
@@ -286,15 +289,6 @@ const updateTicket = async (req, res) => {
 
         }
 
-        const {
-            title,
-            description,
-            category,
-            priority,
-            status,
-            assigned_to
-        } = req.body;
-
         if(role === "admin"){
 
             await db.query(
@@ -306,7 +300,8 @@ const updateTicket = async (req, res) => {
                     category=?,
                     priority=?,
                     status=?,
-                    assigned_to=?
+                    assigned_to=?,
+                    image_path=?
                 WHERE id=?
                 `,
                 [
@@ -316,8 +311,9 @@ const updateTicket = async (req, res) => {
                     priority,
                     status,
                     assigned_to || null,
-                    ticketId
-                ]
+                    imagePath,
+                    ticketId,
+                ],
             );
 
         }else{
@@ -329,7 +325,8 @@ const updateTicket = async (req, res) => {
                     title=?,
                     description=?,
                     category=?,
-                    priority=?
+                    priority=?,
+                    image_path=?
                 WHERE id=?
                 `,
                 [
@@ -337,8 +334,9 @@ const updateTicket = async (req, res) => {
                     description.trim(),
                     category,
                     priority,
-                    ticketId
-                ]
+                    imagePath,
+                    ticketId,
+                ],
             );
 
         }

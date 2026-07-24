@@ -30,7 +30,7 @@
     </div>
   <% } %>
 
-  <form method="POST" action="/tickets/<%= ticket.id %>/edit">
+  <form method="POST" action="/tickets/<%= ticket.id %>/edit" enctype="multipart/form-data">
 
     <div class="mb-3">
       <label for="title" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Title</label>
@@ -88,6 +88,17 @@
         </div>
       </div>
     <% } %>
+
+    <div class="mb-3">
+      <label for="image" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Screenshot</label>
+      <% if (ticket.image_path) { %>
+        <div class="mb-2">
+          <img src="<%= ticket.image_path %>" alt="Current attachment" style="max-height:80px;" class="border rounded">
+          <small class="text-secondary d-block">Current file</small>
+        </div>
+      <% } %>
+      <input type="file" class="form-control" id="image" name="image" accept="image/*" <%= locked ? 'disabled' : '' %>>
+    </div>
 
     <div class="d-flex gap-2 border-top pt-3 mt-4">
       <button type="submit" class="btn btn-primary" <%= locked ? 'disabled' : '' %>><i class="bi bi-check-lg"></i> Save changes</button>
