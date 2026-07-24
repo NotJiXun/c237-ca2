@@ -12,32 +12,32 @@ const listTickets = async (req, res) => {
 
 		// Role-based visibility: non-admins only see their own tickets
 		if (role !== "admin") {
-			conditions.push("created_by = ?");
+			conditions.push("t.created_by = ?");
 			values.push(userId);
 		}
 
 		// Feature E: Search — match keyword against title or description
 		if (req.query.search) {
-			conditions.push("(title LIKE ? OR description LIKE ?)");
+			conditions.push("(t.title LIKE ? OR t.description LIKE ?)");
 			// % wildcards let the keyword match anywhere in the text
 			values.push(`%${req.query.search}%`, `%${req.query.search}%`);
 		}
 
 		// Feature E: Filter — status
 		if (req.query.status) {
-			conditions.push("status = ?");
+			conditions.push("t.status = ?");
 			values.push(req.query.status);
 		}
 
 		// Feature E: Filter — priority
 		if (req.query.priority) {
-			conditions.push("priority = ?");
+			conditions.push("t.priority = ?");
 			values.push(req.query.priority);
 		}
 
 		// Feature E: Filter — category
 		if (req.query.category) {
-			conditions.push("category = ?");
+			conditions.push("t.category = ?");
 			values.push(req.query.category);
 		}
 
@@ -59,7 +59,11 @@ const listTickets = async (req, res) => {
 			? req.query.order
 			: "desc";
 
-		const sql = `SELECT *, STATUS as status FROM tickets ${whereClause} ORDER BY ${sortColumn} ${sortOrder}`;
+		const sql = `SELECT t.*, t.STATUS as status, u.name AS assignee_name
+			FROM tickets t
+			LEFT JOIN users u ON t.assigned_to = u.id
+			${whereClause}
+			ORDER BY t.${sortColumn} ${sortOrder}`;
 
 		const [tickets] = await db.query(sql, values); // values fill the ? placeholders safely
 
@@ -132,7 +136,7 @@ const createTicket = async (req, res) => {
 		}
 
 		await db.query(
-			"INSERT INTO tickets (title, description, priority, category, status, created_by) VALUES (?, ?, ?, ?, 'open', ?)",
+			"INSERT INTO tickets (title, description, priority, category, status, created_by) VALUES (?, ?, ?, ?, 'in_progress', ?)",
 			[title, description, priority || "medium", category || "general", userId],
 		);
 
@@ -153,9 +157,10 @@ const showTicket = async (req, res) => {
 		const role = req.session.user.role;
 
 		const [rows] = await db.query(
-			`SELECT t.*, t.STATUS as status, u.name as creator_username
+			`SELECT t.*, t.STATUS as status, u.name as creator_username, a.name as assignee_name
              FROM tickets t
              JOIN users u ON t.created_by = u.id
+             LEFT JOIN users a ON t.assigned_to = a.id
              WHERE t.id = ?`,
 			[ticketId],
 		);
@@ -266,12 +271,12 @@ const updateTicket = async (req, res) => {
 
         }
 
-        // User can only edit OPEN tickets
-        if(role !== "admin" && ticket.status !== "open"){
+        // Users can only edit tickets that are still in progress
+        if(role !== "admin" && ticket.status !== "in_progress"){
 
             req.flash(
                 "error",
-                "Only open tickets can be edited."
+                "Only tickets in progress can be edited."
             );
 
             return res.redirect("/tickets");
