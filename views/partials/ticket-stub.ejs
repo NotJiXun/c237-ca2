@@ -1,0 +1,35 @@
+<%
+  var priorityClass = "priority-" + ticket.priority;
+  var stampClass = "stamp-" + ticket.status;
+  var statusLabel = ticket.status.replace("_", " ");
+%>
+<div class="ticket-stub">
+  <div class="ticket-tab">
+    <span class="priority-dot <%= priorityClass %>" title="<%= ticket.priority %> priority"></span>
+    <span class="ticket-number">#T-<%= String(ticket.id).padStart(4, "0") %></span>
+  </div>
+
+  <div class="ticket-body">
+    <div class="d-flex align-items-start justify-content-between gap-2">
+      <div>
+        <p class="ticket-title"><%= ticket.title %></p>
+        <p class="ticket-desc"><%= ticket.description %></p>
+      </div>
+      <span class="stamp <%= stampClass %>"><%= statusLabel %></span>
+    </div>
+
+    <div class="ticket-meta">
+      <% if (ticket.category) { %><span><%= ticket.category %></span><% } %>
+      <span>opened <%= new Date(ticket.created_at).toLocaleDateString() %></span>
+      <span><%= ticket.assignee_name ? "assigned to " + ticket.assignee_name : "Unassigned" %></span>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+      <a class="btn btn-sm btn-ghost" href="/tickets/<%= ticket.id %>"><i class="bi bi-eye-fill"></i></a>
+      <a class="btn btn-sm btn-ghost" href="/tickets/<%= ticket.id %>/edit"><i class="bi bi-pencil-fill"></i></a>
+      <form method="POST" action="/tickets/<%= ticket.id %>/delete" onsubmit="return confirm('Delete ticket #T-<%= String(ticket.id).padStart(4, '0') %>? This cannot be undone.');" class="d-inline">
+        <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-trash-fill"></i></button>
+      </form>
+    </div>
+  </div>
+</div>

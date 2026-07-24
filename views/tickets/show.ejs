@@ -1,0 +1,61 @@
+<%- include('../partials/head', { title: 'Ticket #' + ticket.id }) %>
+<%- include('../partials/navbar', { currentPath: '/tickets' }) %>
+
+<%
+  var statusLabel = ticket.status.replace("_", " ");
+  var priorityLabel = ticket.priority.charAt(0).toUpperCase() + ticket.priority.slice(1);
+  var stampClass = "stamp-" + ticket.status;
+  var priorityDotClass = "priority-" + ticket.priority;
+%>
+
+<%- include('../partials/flash') %>
+
+<div class="page-header">
+  <div>
+    <h1><i class="bi bi-ticket-detailed-fill"></i> Ticket #<%= ticket.id %></h1>
+    <p><%= ticket.title %></p>
+  </div>
+  <div style="display:flex;gap:0.5rem;">
+    <a href="/tickets" class="btn btn-ghost"><i class="bi bi-arrow-left"></i> Back</a>
+    <a href="/tickets/<%= ticket.id %>/edit" class="btn btn-primary"><i class="bi bi-pencil-fill"></i> Edit</a>
+  </div>
+</div>
+
+<div class="form-card w-100">
+  <div class="ticket-id-flag">#T-<%= String(ticket.id).padStart(4, "0") %></div>
+
+  <div class="d-flex gap-3 flex-wrap mb-4">
+    <span class="stamp <%= stampClass %>"><%= statusLabel %></span>
+    <span class="stamp" style="background:#fffbeb;color:#92400e;">
+      <span class="priority-dot <%= priorityDotClass %>" style="display:inline-block;vertical-align:middle;margin-right:4px;"></span>
+      <%= priorityLabel %>
+    </span>
+    <span class="stamp" style="background:#f0f9ff;color:#0369a1;">
+      <i class="bi bi-tag-fill"></i> <%= ticket.category %>
+    </span>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Description</label>
+    <div class="description-box">
+      <%= ticket.description %>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Created by</label>
+      <div class="text-secondary pt-1"><i class="bi bi-person-fill"></i> <%= ticket.creator_username %></div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Created at</label>
+      <div class="text-secondary pt-1"><i class="bi bi-calendar-fill"></i> <%= new Date(ticket.created_at).toLocaleString() %></div>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Last updated</label>
+      <div class="text-secondary pt-1"><i class="bi bi-clock-fill"></i> <%= new Date(ticket.updated_at).toLocaleString() %></div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
