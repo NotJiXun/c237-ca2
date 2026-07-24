@@ -8,7 +8,7 @@
      currentUser comes from res.locals already. */
   var isAdmin = typeof currentUser !== "undefined" && currentUser && currentUser.role === "admin";
   var admins = typeof admins !== "undefined" ? admins : [];
-  var locked = !isAdmin && ticket.status !== "open";
+  var locked = !isAdmin && ticket.status !== "in_progress";
 %>
 
 <%- include('../partials/flash') %>
@@ -71,7 +71,6 @@
         <div class="col-md-6">
           <label for="status" class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Status</label>
           <select class="form-select" id="status" name="status">
-            <option value="open" <%= ticket.status === 'open' ? 'selected' : '' %>>Open</option>
             <option value="in_progress" <%= ticket.status === 'in_progress' ? 'selected' : '' %>>In Progress</option>
             <option value="resolved" <%= ticket.status === 'resolved' ? 'selected' : '' %>>Resolved</option>
             <option value="closed" <%= ticket.status === 'closed' ? 'selected' : '' %>>Closed</option>
