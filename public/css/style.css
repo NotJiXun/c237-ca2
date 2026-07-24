@@ -181,7 +181,7 @@ a:hover { text-decoration: underline; }
 }
 
 .ticket-tab {
-  flex: 0 0 72px;
+  flex: 0 0 110px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -206,12 +206,11 @@ a:hover { text-decoration: underline; }
 .ticket-tab::after { bottom: -6px; }
 
 .ticket-number {
-  font-family: "SF Mono", "Fira Code", monospace;
-  font-size: 0.72rem;
-  color: var(--slate-500);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-dim);
   letter-spacing: 0.05em;
+
 }
 
 .priority-dot {
