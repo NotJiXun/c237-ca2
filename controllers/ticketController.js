@@ -182,16 +182,180 @@ const showTicket = async (req, res) => {
 	}
 };
 
-// TODO: Student D, updateTicket
-/*
-	const updateTicket = async (req, res) => {
-	};
-*/
+// ===============================
+// Student D - Show Edit Form
+// ===============================
+const showEditForm = async (req, res) => {
+    try {
+
+        const ticketId = req.params.id;
+        const userId = req.session.user.id;
+        const role = req.session.user.role;
+
+        const [rows] = await db.query(
+            "SELECT * FROM tickets WHERE id = ?",
+            [ticketId]
+        );
+
+        if (rows.length === 0) {
+            req.flash("error", "Ticket not found.");
+            return res.redirect("/tickets");
+        }
+
+        const ticket = rows[0];
+
+        // Permission check
+        if (role !== "admin" && ticket.created_by !== userId) {
+            req.flash("error", "Permission denied.");
+            return res.redirect("/tickets");
+        }
+
+        let admins = [];
+
+        if (role === "admin") {
+            const [adminRows] = await db.query(
+                "SELECT id, username FROM users WHERE role='admin'"
+            );
+            admins = adminRows;
+        }
+
+        res.render("tickets/edit", {
+            ticket,
+            admins
+        });
+
+    } catch (err) {
+        console.error(err);
+        req.flash("error", "Unable to load edit page.");
+        res.redirect("/tickets");
+    }
+};
+
+
+// ===============================
+// Student D - Update Ticket
+// ===============================
+const updateTicket = async (req, res) => {
+
+    try {
+
+        const ticketId = req.params.id;
+        const userId = req.session.user.id;
+        const role = req.session.user.role;
+
+        const [rows] = await db.query(
+            "SELECT * FROM tickets WHERE id=?",
+            [ticketId]
+        );
+
+        if (rows.length === 0) {
+
+            req.flash("error","Ticket not found.");
+            return res.redirect("/tickets");
+
+        }
+
+        const ticket = rows[0];
+
+        const isOwner = ticket.created_by === userId;
+
+        if(role !== "admin" && !isOwner){
+
+            req.flash("error","Permission denied.");
+            return res.redirect("/tickets");
+
+        }
+
+        // User can only edit OPEN tickets
+        if(role !== "admin" && ticket.status !== "open"){
+
+            req.flash(
+                "error",
+                "Only open tickets can be edited."
+            );
+
+            return res.redirect("/tickets");
+
+        }
+
+        const {
+            title,
+            description,
+            category,
+            priority,
+            status,
+            assigned_to
+        } = req.body;
+
+        if(role === "admin"){
+
+            await db.query(
+                `
+                UPDATE tickets
+                SET
+                    title=?,
+                    description=?,
+                    category=?,
+                    priority=?,
+                    status=?,
+                    assigned_to=?
+                WHERE id=?
+                `,
+                [
+                    title.trim(),
+                    description.trim(),
+                    category,
+                    priority,
+                    status,
+                    assigned_to || null,
+                    ticketId
+                ]
+            );
+
+        }else{
+
+            await db.query(
+                `
+                UPDATE tickets
+                SET
+                    title=?,
+                    description=?,
+                    category=?,
+                    priority=?
+                WHERE id=?
+                `,
+                [
+                    title.trim(),
+                    description.trim(),
+                    category,
+                    priority,
+                    ticketId
+                ]
+            );
+
+        }
+
+        req.flash("success","Ticket updated successfully.");
+
+        res.redirect("/tickets/" + ticketId);
+
+    } catch(err){
+
+        console.error(err);
+
+        req.flash("error","Unable to update ticket.");
+
+        res.redirect("/tickets");
+
+    }
+
+};
 
 module.exports = {
 	listTickets,
 	deleteTicket,
 	createTicket,
 	showTicket,
-	// updateTicket
+	showEditForm,
+    updateTicket
 };
