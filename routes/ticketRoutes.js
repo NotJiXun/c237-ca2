@@ -13,6 +13,10 @@ router.get("/new", requireAuth, (req, res) => {
 // Student B
 router.post("/", requireAuth, ticketController.createTicket);
 
+// Student D - Edit Ticket
+router.get("/:id/edit", requireAuth, ticketController.showEditForm);
+router.post("/:id/edit", requireAuth, ticketController.updateTicket);
+
 // Student C
 router.get("/:id", requireAuth, ticketController.showTicket);
 router.post("/:id/delete", requireAuth, ticketController.deleteTicket);
