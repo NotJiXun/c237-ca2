@@ -1,3 +1,5 @@
 node_modules/
 biome.json
 .env
+public/uploads/*
+!public/uploads/.gitkeep

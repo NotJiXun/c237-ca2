@@ -21,6 +21,7 @@ CREATE TABLE tickets (
     STATUS ENUM('open', 'in_progress', 'resolved', 'closed') NOT NULL DEFAULT 'in_progress',
     created_by INT NOT NULL,
     assigned_to INT NULL,
+    image_path VARCHAR(255) NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE,  -- store user's id number, if user deleted -> tickets deleted automatically

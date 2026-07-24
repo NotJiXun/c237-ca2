@@ -127,6 +127,11 @@ const createTicket = async (req, res) => {
 		const { priority, category } = req.body;
 		const userId = req.session.user.id;
 
+		// read uploaded file from multer
+		// req.file set by multer after upload.singleImage runs
+		// use unique filename (see upload.js) and produce the public url
+		const imagePath = req.file ? "/uploads/" + req.file.filename : null;
+
 		if (!title || !description) {
 			return res.render("tickets/new", {
 				errors: ["Title and description are required."],
@@ -135,9 +140,17 @@ const createTicket = async (req, res) => {
 			});
 		}
 
+		// prevent SQL injection via parameterized queries, so user input never concat into SQL string
 		await db.query(
-			"INSERT INTO tickets (title, description, priority, category, status, created_by) VALUES (?, ?, ?, ?, 'in_progress', ?)",
-			[title, description, priority || "medium", category || "general", userId],
+			"INSERT INTO tickets (title, description, priority, category, status, created_by, image_path) VALUES (?, ?, ?, ?, 'open', ?, ?)",
+			[
+				title,
+				description,
+				priority || "medium",
+				category || "general",
+				userId,
+				imagePath,
+			],
 		);
 
 		req.flash("success", "Ticket created successfully.");
@@ -191,111 +204,88 @@ const showTicket = async (req, res) => {
 // Student D - Show Edit Form
 // ===============================
 const showEditForm = async (req, res) => {
-    try {
+	try {
+		const ticketId = req.params.id;
+		const userId = req.session.user.id;
+		const role = req.session.user.role;
 
-        const ticketId = req.params.id;
-        const userId = req.session.user.id;
-        const role = req.session.user.role;
+		const [rows] = await db.query("SELECT * FROM tickets WHERE id = ?", [
+			ticketId,
+		]);
 
-        const [rows] = await db.query(
-            "SELECT * FROM tickets WHERE id = ?",
-            [ticketId]
-        );
+		if (rows.length === 0) {
+			req.flash("error", "Ticket not found.");
+			return res.redirect("/tickets");
+		}
 
-        if (rows.length === 0) {
-            req.flash("error", "Ticket not found.");
-            return res.redirect("/tickets");
-        }
+		const ticket = rows[0];
 
-        const ticket = rows[0];
+		// Permission check
+		if (role !== "admin" && ticket.created_by !== userId) {
+			req.flash("error", "Permission denied.");
+			return res.redirect("/tickets");
+		}
 
-        // Permission check
-        if (role !== "admin" && ticket.created_by !== userId) {
-            req.flash("error", "Permission denied.");
-            return res.redirect("/tickets");
-        }
+		let admins = [];
 
-        let admins = [];
+		if (role === "admin") {
+			const [adminRows] = await db.query(
+				"SELECT id, name FROM users WHERE role='admin'",
+			);
+			admins = adminRows;
+		}
 
-        if (role === "admin") {
-            const [adminRows] = await db.query(
-                "SELECT id, name FROM users WHERE role='admin'"
-            );
-            admins = adminRows;
-        }
-
-        res.render("tickets/edit", {
-            ticket,
-            admins
-        });
-
-    } catch (err) {
-        console.error(err);
-        req.flash("error", "Unable to load edit page.");
-        res.redirect("/tickets");
-    }
+		res.render("tickets/edit", {
+			ticket,
+			admins,
+		});
+	} catch (err) {
+		console.error(err);
+		req.flash("error", "Unable to load edit page.");
+		res.redirect("/tickets");
+	}
 };
-
 
 // ===============================
 // Student D - Update Ticket
 // ===============================
 const updateTicket = async (req, res) => {
+	try {
+		const ticketId = req.params.id;
+		const userId = req.session.user.id;
+		const role = req.session.user.role;
 
-    try {
+		const [rows] = await db.query("SELECT * FROM tickets WHERE id=?", [
+			ticketId,
+		]);
 
-        const ticketId = req.params.id;
-        const userId = req.session.user.id;
-        const role = req.session.user.role;
+		if (rows.length === 0) {
+			req.flash("error", "Ticket not found.");
+			return res.redirect("/tickets");
+		}
 
-        const [rows] = await db.query(
-            "SELECT * FROM tickets WHERE id=?",
-            [ticketId]
-        );
+		const ticket = rows[0];
 
-        if (rows.length === 0) {
+		const isOwner = ticket.created_by === userId;
 
-            req.flash("error","Ticket not found.");
-            return res.redirect("/tickets");
+		if (role !== "admin" && !isOwner) {
+			req.flash("error", "Permission denied.");
+			return res.redirect("/tickets");
+		}
 
-        }
+		// User can only edit OPEN tickets
+		if (role !== "admin" && ticket.status !== "open") {
+			req.flash("error", "Only open tickets can be edited.");
 
-        const ticket = rows[0];
+			return res.redirect("/tickets");
+		}
 
-        const isOwner = ticket.created_by === userId;
+		const { title, description, category, priority, status, assigned_to } =
+			req.body;
 
-        if(role !== "admin" && !isOwner){
-
-            req.flash("error","Permission denied.");
-            return res.redirect("/tickets");
-
-        }
-
-        // Users can only edit tickets that are still in progress
-        if(role !== "admin" && ticket.status !== "in_progress"){
-
-            req.flash(
-                "error",
-                "Only tickets in progress can be edited."
-            );
-
-            return res.redirect("/tickets");
-
-        }
-
-        const {
-            title,
-            description,
-            category,
-            priority,
-            status,
-            assigned_to
-        } = req.body;
-
-        if(role === "admin"){
-
-            await db.query(
-                `
+		if (role === "admin") {
+			await db.query(
+				`
                 UPDATE tickets
                 SET
                     title=?,
@@ -306,21 +296,19 @@ const updateTicket = async (req, res) => {
                     assigned_to=?
                 WHERE id=?
                 `,
-                [
-                    title.trim(),
-                    description.trim(),
-                    category,
-                    priority,
-                    status,
-                    assigned_to || null,
-                    ticketId
-                ]
-            );
-
-        }else{
-
-            await db.query(
-                `
+				[
+					title.trim(),
+					description.trim(),
+					category,
+					priority,
+					status,
+					assigned_to || null,
+					ticketId,
+				],
+			);
+		} else {
+			await db.query(
+				`
                 UPDATE tickets
                 SET
                     title=?,
@@ -329,31 +317,20 @@ const updateTicket = async (req, res) => {
                     priority=?
                 WHERE id=?
                 `,
-                [
-                    title.trim(),
-                    description.trim(),
-                    category,
-                    priority,
-                    ticketId
-                ]
-            );
+				[title.trim(), description.trim(), category, priority, ticketId],
+			);
+		}
 
-        }
+		req.flash("success", "Ticket updated successfully.");
 
-        req.flash("success","Ticket updated successfully.");
+		res.redirect("/tickets/" + ticketId);
+	} catch (err) {
+		console.error(err);
 
-        res.redirect("/tickets/" + ticketId);
+		req.flash("error", "Unable to update ticket.");
 
-    } catch(err){
-
-        console.error(err);
-
-        req.flash("error","Unable to update ticket.");
-
-        res.redirect("/tickets");
-
-    }
-
+		res.redirect("/tickets");
+	}
 };
 
 module.exports = {
@@ -362,5 +339,5 @@ module.exports = {
 	createTicket,
 	showTicket,
 	showEditForm,
-    updateTicket
+	updateTicket,
 };

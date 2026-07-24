@@ -40,8 +40,7 @@ app.use(async (req, res, next) => {
 	try {
 		const userId = req.session.user.id;
 		const role = req.session.user.role;
-		const where =
-			role === "admin" ? "" : "WHERE created_by = ?";
+		const where = role === "admin" ? "" : "WHERE created_by = ?";
 		const params = role === "admin" ? [] : [userId];
 		const [rows] = await db.query(
 			`SELECT status, COUNT(*) AS count FROM tickets ${where} GROUP BY status`,
@@ -75,7 +74,6 @@ app.get("/", (req, res) => {
 	return res.redirect("/tickets");
 });
 
-
 // Dashboard page: only accessible to admins.
 app.get("/dashboard", requireAdmin, (req, res) => {
 	return res.render("dashboard", {
@@ -83,6 +81,7 @@ app.get("/dashboard", requireAdmin, (req, res) => {
 		messages: req.flash("success"),
 	});
 });
+
 app.listen(process.env.PORT || 3000, () =>
 	console.log("Server running at http://localhost:3000"),
 );
