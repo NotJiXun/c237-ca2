@@ -9,10 +9,6 @@ CREATE TABLE users (
     email VARCHAR(150) NOT NULL UNIQUE,  -- no 2 users can register with same email
     `password` VARCHAR(255) NOT NULL,  -- 255 chars as bcrypt hashes long
     role ENUM('user', 'admin') NOT NULL DEFAULT 'user',  -- ENUM restricts to only user & admin
-    
-    failed_login_attempts INT NOT NULL DEFAULT 0,
-    locked_until DATETIME NULL,
-
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP -- autofill current time
 );
 
@@ -22,7 +18,7 @@ CREATE TABLE tickets (
     description TEXT NOT NULL,
     category VARCHAR(50),
     priority ENUM('low', 'medium', 'high') NOT NULL DEFAULT 'medium',
-    STATUS ENUM('open', 'in_progress', 'resolved', 'closed') NOT NULL DEFAULT 'open',
+    STATUS ENUM('open', 'in_progress', 'resolved', 'closed') NOT NULL DEFAULT 'in_progress',
     created_by INT NOT NULL,
     assigned_to INT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
