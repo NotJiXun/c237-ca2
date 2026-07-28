@@ -102,7 +102,7 @@ const deleteTicket = async (req, res) => {
 		// Permission rule: admins can delete any ticket;
 		// regular users can only delete their own ticket, and only while it's in progress
 		const isOwner = ticket.created_by === userId;
-		const canDelete = role === "admin" || (isOwner && ticket.status === "in_progress");
+		const canDelete = role === "admin" || (isOwner && ticket.status === "open");
 
 		if (!canDelete) {
 			req.flash("error", "You are not allowed to delete this ticket.");
