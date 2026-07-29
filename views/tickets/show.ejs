@@ -43,6 +43,16 @@
     </div>
   </div>
 
+	<%# show screenshot %>
+  <% if (ticket.image_path) { %>
+  <div class="mb-3">
+    <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Attached Image</label>
+    <div>
+      <img src="<%= ticket.image_path %>" alt="Ticket image" class="img-fluid rounded" style="max-height:300px;object-fit:cover;">
+    </div>
+  </div>
+  <% } %>
+
   <div class="row g-3">
     <div class="col-md-3">
       <label class="form-label text-uppercase fw-semibold text-secondary" style="font-size:0.75rem;letter-spacing:0.04em;">Created by</label>
