@@ -275,9 +275,9 @@ const updateTicket = async (req, res) => {
 			return res.redirect("/tickets");
 		}
 
-		// Users can only edit tickets that are still in progress
-		if (role !== "admin" && ticket.status !== "in_progress") {
-			req.flash("error", "Only tickets in progress can be edited.");
+		// Users can only edit tickets when status is open
+		if (role !== "admin" && ticket.status !== "open") {
+			req.flash("error", "Only tickets open can be edited.");
 
 			return res.redirect("/tickets");
 		}
